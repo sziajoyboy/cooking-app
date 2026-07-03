@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Konyhamemória</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<style>
+  :root{
+    --cream:#FAF5EC; --paper:#FFFDF8; --ink:#3B3226; --ink-soft:#7A6E5C;
+    --terra:#C05B33; --terra-soft:#F3DCCF; --sage:#6F7F5E; --sage-soft:#E4E9DB;
+    --mustard:#C99633; --mustard-soft:#F4E8CB; --plum:#8C5A6B; --plum-soft:#EFDEE4;
+    --line:#E8DFCF; --danger:#A34A3A;
+    --radius:16px;
+    --shadow:0 2px 10px rgba(90,70,40,.08);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--cream);}
+  body{
+    font-family:'Work Sans',system-ui,sans-serif; color:var(--ink);
+    -webkit-font-smoothing:antialiased; line-height:1.55;
+  }
+  h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif; font-weight:600; line-height:1.2;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  input,textarea,select{
+    font-family:inherit; font-size:15px; color:var(--ink);
+    background:var(--paper); border:1.5px solid var(--line); border-radius:10px;
+    padding:9px 12px; width:100%;
+  }
+  input:focus,textarea:focus,select:focus{outline:none; border-color:var(--terra);}
+  textarea{resize:vertical; line-height:1.6;}
+  ::placeholder{color:#B7AB96;}
+  .app{max-width:760px; margin:0 auto; padding:0 16px 120px;}
+  /* Header */
+  .header{padding:26px 0 6px; text-align:center;}
+  .header h1{font-size:30px; letter-spacing:.3px;}
+  .header .sub{color:var(--ink-soft); font-size:13.5px; font-style:italic; font-family:'Fraunces',serif; margin-top:2px;}
+  .header .rule{width:66px; height:2px; background:var(--terra); opacity:.5; margin:12px auto 0; border-radius:2px;}
+  /* Tabs */
+  .tabs{display:flex; gap:6px; justify-content:center; margin:18px 0 22px; flex-wrap:wrap;}
+  .tabs button{
+    padding:8px 16px; border-radius:999px; font-size:14.5px; font-weight:500;
+    color:var(--ink-soft); border:1.5px solid transparent;
+  }
+  .tabs button.on{background:var(--paper); border-color:var(--line); color:var(--ink); box-shadow:var(--shadow);}
+  .tabs button .cnt{font-size:11.5px; background:var(--terra-soft); color:var(--terra); border-radius:999px; padding:1px 7px; margin-left:5px;}
+  /* Filter chips */
+  .chips{display:flex; gap:7px; overflow-x:auto; padding:2px 2px 12px; -webkit-overflow-scrolling:touch;}
+  .chips button{
+    white-space:nowrap; font-size:13px; padding:5px 13px; border-radius:999px;
+    border:1.5px solid var(--line); background:var(--paper); color:var(--ink-soft); font-weight:500;
+  }
+  .chips button.on{background:var(--ink); color:var(--cream); border-color:var(--ink);}
+  /* Cards */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:14px;}
+  .card{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; text-align:left; box-shadow:var(--shadow); transition:transform .12s ease;
+    display:flex; flex-direction:column;
+  }
+  .card:active{transform:scale(.97);}
+  .thumb{
+    height:104px; display:flex; align-items:center; justify-content:center; font-size:46px;
+    border-bottom:1.5px dashed var(--line);
+  }
+  .card .body{padding:11px 13px 13px; flex:1; display:flex; flex-direction:column; gap:5px;}
+  .card h3{font-size:16.5px;}
+  .card .src{font-size:12px; color:var(--ink-soft); display:flex; align-items:center; gap:4px;}
+  .badge{
+    align-self:flex-start; font-size:11.5px; font-weight:600; padding:2.5px 9px; border-radius:999px; margin-top:auto;
+  }
+  .empty{
+    text-align:center; color:var(--ink-soft); padding:44px 20px; font-style:italic; font-family:'Fraunces',serif; font-size:16px;
+  }
+  /* FAB */
+  .fab{
+    position:fixed; right:calc(50% - 380px + 20px); bottom:26px; z-index:40;
+    width:60px; height:60px; border-radius:50%; background:var(--terra); color:#fff;
+    font-size:32px; line-height:1; box-shadow:0 6px 18px rgba(160,70,30,.35);
+    display:flex; align-items:center; justify-content:center; transition:transform .12s;
+  }
+  .fab:active{transform:scale(.92);}
+  @media (max-width:800px){ .fab{right:20px;} }
+  /* Detail */
+  .back{font-size:14.5px; color:var(--ink-soft); font-weight:500; padding:6px 0; margin:6px 0;}
+  .hero{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden; margin-bottom:16px;
+  }
+  .hero .thumb{height:150px; font-size:72px;}
+  .hero .pad{padding:18px 20px 20px;}
+  .hero h2{font-size:26px; margin-bottom:6px;}
+  .meta{display:flex; gap:14px; flex-wrap:wrap; font-size:13.5px; color:var(--ink-soft); margin-bottom:12px;}
+  .meta a{color:var(--terra);}
+  .statusrow{display:flex; gap:6px; flex-wrap:wrap;}
+  .statusrow button{
+    font-size:12px; padding:4px 11px; border-radius:999px; border:1.5px solid var(--line);
+    background:var(--paper); color:var(--ink-soft); font-weight:500;
+  }
+  .versiontabs{display:flex; gap:0; margin:20px 0 14px; border-bottom:2px solid var(--line);}
+  .versiontabs button{
+    font-family:'Fraunces',serif; font-size:16.5px; padding:8px 16px; color:var(--ink-soft);
+    border-bottom:2.5px solid transparent; margin-bottom:-2px;
+  }
+  .versiontabs button.on{color:var(--ink); border-bottom-color:var(--terra); font-weight:600;}
+  .section{margin-bottom:22px;}
+  .section h4{font-size:14px; text-transform:uppercase; letter-spacing:1.4px; color:var(--terra); margin-bottom:10px; font-family:'Work Sans',sans-serif; font-weight:600;}
+  .inglist{list-style:none;}
+  .inglist li{
+    padding:7px 0; border-bottom:1px dashed var(--line); font-size:15px; display:flex; gap:8px;
+  }
+  .inglist .q{font-weight:600; min-width:64px; color:var(--terra);}
+  .steps{list-style:none; counter-reset:step;}
+  .steps li{
+    counter-increment:step; padding:10px 0 10px 42px; position:relative; font-size:15px;
+    border-bottom:1px dashed var(--line);
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:9px;
+    width:28px; height:28px; border-radius:50%; background:var(--sage-soft); color:var(--sage);
+    font-family:'Fraunces',serif; font-weight:700; font-size:14.5px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .notebox{
+    background:var(--mustard-soft); border:1.5px dashed var(--mustard); border-radius:12px;
+    padding:12px 15px; font-size:14.5px; font-style:italic;
+  }
+  .ratecard{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:12px; padding:11px 14px;
+    font-size:13.5px; margin-bottom:8px;
+  }
+  .ratecard .d{color:var(--ink-soft); font-size:12px;}
+  .btnrow{display:flex; gap:10px; flex-wrap:wrap; margin:18px 0;}
+  .btn{
+    padding:12px 22px; border-radius:12px; font-size:15.5px; font-weight:600;
+    border:1.5px solid var(--line); background:var(--paper); color:var(--ink); box-shadow:var(--shadow);
+  }
+  .btn.primary{background:var(--terra); border-color:var(--terra); color:#fff;}
+  .btn.sage{background:var(--sage); border-color:var(--sage); color:#fff;}
+  .btn.small{padding:8px 14px; font-size:13.5px; border-radius:10px;}
+  .btn.ghost{box-shadow:none; background:transparent;}
+  .btn:disabled{opacity:.45; cursor:default;}
+  /* Forms */
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:5px;}
+  .fieldrow{display:flex; gap:10px; flex-wrap:wrap;}
+  .fieldrow .field{flex:1; min-width:110px;}
+  .panel{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px;
+  }
+  .modecards{display:grid; gap:12px; margin-top:16px;}
+  .modecard{
+    display:flex; gap:14px; align-items:center; text-align:left; padding:16px 18px;
+    background:var(--paper); border:1.5px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+  }
+  .modecard .ic{font-size:30px;}
+  .modecard h3{font-size:17px; margin-bottom:2px;}
+  .modecard p{font-size:13px; color:var(--ink-soft);}
+  .emojirow{display:flex; gap:6px; flex-wrap:wrap;}
+  .emojirow button{
+    font-size:24px; width:44px; height:44px; border-radius:10px; border:1.5px solid var(--line); background:var(--paper);
+  }
+  .emojirow button.on{border-color:var(--terra); background:var(--terra-soft);}
+  .hint{font-size:12.5px; color:var(--ink-soft); font-style:italic; margin-top:5px;}
+  .importnote{
+    background:var(--sage-soft); border:1.5px dashed var(--sage); border-radius:12px;
+    padding:10px 14px; font-size:13.5px; margin-bottom:16px;
+  }
+  .flagchips{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 14px;}
+  .flag{
+    font-size:12px; padding:3px 11px; border-radius:999px; font-weight:500;
+    border:1.5px dashed var(--mustard); background:var(--mustard-soft); color:#8A6B1F;
+  }
+  .warnbox{
+    background:var(--plum-soft); border:1.5px dashed var(--plum); border-radius:12px;
+    padding:10px 14px; font-size:13.5px; margin-bottom:14px; color:var(--plum);
+  }
+  .warnbox div{padding:2px 0;}
+  .togglerow{
+    display:flex; align-items:center; gap:11px; padding:12px 14px; margin-bottom:14px;
+    border:1.5px solid var(--line); border-radius:12px; background:var(--paper);
+    box-shadow:var(--shadow);
+    cursor:pointer; font-size:14.5px; font-weight:500; user-select:none;
+    width:100%; text-align:left; color:inherit; font-family:inherit;
+  }
+  button.togglerow{appearance:none;}
+  .togglerow .tg{
+    width:42px; height:24px; border-radius:999px; background:#D8CDB8; position:relative;
+    transition:background .15s; flex-shrink:0;
+  }
+  .togglerow .tg::after{
+    content:''; position:absolute; top:3px; left:3px; width:18px; height:18px;
+    border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 3px rgba(0,0,0,.2);
+  }
+  .togglerow.on{border-color:var(--sage);}
+  .togglerow.on .tg{background:var(--sage);}
+  .togglerow.on .tg::after{left:21px;}
+  .togglerow.compact{padding:9px 12px; font-size:13.5px; margin-bottom:12px;}
+  .togglerow .tgstate{
+    margin-left:auto; font-size:11px; font-weight:700; letter-spacing:1.2px;
+    text-transform:uppercase; color:#B7AB96; flex-shrink:0; white-space:nowrap;
+  }
+  .togglerow.on .tgstate{color:var(--sage);}
+  /* Import review extrák */
+  .srcline{
+    display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500;
+    background:var(--paper); border:1.5px solid var(--line); border-radius:999px;
+    padding:5px 14px; margin-bottom:14px; color:var(--ink-soft);
+  }
+  .quality{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:12px;
+    padding:12px 15px; margin-bottom:14px; font-size:13.5px;
+  }
+  .quality .qt{font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px;}
+  .quality div.qi{padding:2.5px 0;}
+  .quality .qok{color:var(--sage);}
+  .quality .qwarn{color:#8A6B1F;}
+  .demobtns{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .demobtns button{
+    font-size:12px; padding:4px 11px; border-radius:999px;
+    border:1.5px dashed var(--line); background:var(--paper); color:var(--ink-soft);
+  }
+  .thumb{position:relative;}
+  .thumbimg{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  }
+  .confchip{
+    font-size:11.5px; font-weight:600; letter-spacing:.4px; padding:2.5px 10px;
+    border-radius:999px; white-space:nowrap;
+  }
+  .confchip.magas{background:var(--sage-soft); color:var(--sage); border:1px solid var(--sage);}
+  .confchip.közepes{background:var(--mustard-soft); color:#8A6B1F; border:1px solid var(--mustard);}
+  .confchip.alacsony{background:var(--plum-soft); color:var(--plum); border:1px solid var(--plum);}
+  .imgpreview{
+    width:64px; height:64px; border-radius:10px; object-fit:cover;
+    border:1.5px solid var(--line); flex-shrink:0;
+  }
+  /* Import-infó a Forrásverzió fülön */
+  .importinfo{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:12px;
+    padding:12px 15px; margin-bottom:14px; font-size:13.5px;
+  }
+  .importinfo .qt{
+    font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    color:var(--ink-soft); margin-bottom:7px;
+  }
+  .importinfo .ii-row{
+    display:flex; gap:9px; align-items:center; flex-wrap:wrap; padding:2px 0;
+  }
+  .importinfo .ii-date{font-size:12px; color:var(--ink-soft); font-style:italic;}
+  .importinfo .ii-url{
+    font-size:12px; color:var(--terra); word-break:break-all;
+    font-family:Consolas, monospace;
+  }
+  .vidtag{
+    position:absolute; top:8px; left:8px; font-size:10.5px; font-weight:600; letter-spacing:.6px;
+    background:rgba(59,50,38,.72); color:var(--cream); border-radius:999px; padding:2px 9px;
+  }
+  /* Döntő rész a poolban */
+  .decide{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:16px 18px 8px; margin-bottom:20px;
+  }
+  .decide h3{font-size:19px; margin-bottom:2px;}
+  .decide .dsub{font-size:12.5px; color:var(--ink-soft); font-style:italic; font-family:'Fraunces',serif; margin-bottom:12px;}
+  .recocard{
+    display:flex; gap:12px; align-items:center; padding:10px 0;
+    border-top:1px dashed var(--line);
+  }
+  .recocard .pthumb{width:46px; height:46px; border-radius:10px; font-size:24px; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+  .recocard h4{font-size:15.5px; font-family:'Fraunces',serif; text-transform:none; letter-spacing:0; margin:0; color:var(--ink);}
+  .recocard .why{font-size:12.5px; color:var(--sage); font-style:italic;}
+  .recocard .miss{font-size:12px; color:#8A6B1F;}
+  .todaybanner{
+    background:var(--terra-soft); border:1.5px dashed var(--terra); border-radius:12px;
+    padding:12px 15px; margin-bottom:16px; font-size:14.5px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .tagchip{
+    font-size:11px; padding:1.5px 8px; border-radius:999px; background:var(--cream);
+    border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap;
+  }
+  .poolcard.today{border-color:var(--terra); box-shadow:0 0 0 3px var(--terra-soft);}
+  .machip{color:var(--mustard); letter-spacing:1px;}
+  .overlapbox{
+    background:var(--sage-soft); border:1.5px dashed var(--sage); border-radius:12px;
+    padding:10px 14px; font-size:13.5px; margin-bottom:16px;
+  }
+  /* Bevásárlólista kategóriák */
+  .cathead{
+    font-size:11.5px; font-weight:600; letter-spacing:1.4px; text-transform:uppercase;
+    color:var(--sage); margin:14px 0 0; padding-bottom:3px;
+  }
+  .homebtn{
+    font-size:11px; padding:3px 10px; border-radius:999px; white-space:nowrap; flex-shrink:0;
+    border:1.5px solid var(--line); color:var(--ink-soft); background:var(--paper);
+  }
+  .homebtn.on{border-color:var(--mustard); background:var(--mustard-soft); color:#8A6B1F;}
+  .shopitem.home{opacity:.4;}
+  .shopitem.home .nm{font-style:italic;}
+  /* Pool */
+  .poolcard{
+    display:flex; gap:14px; align-items:center; background:var(--paper); border:1.5px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; margin-bottom:11px;
+  }
+  .poolcard .pthumb{
+    width:56px; height:56px; border-radius:12px; font-size:30px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .poolcard h3{font-size:16.5px;}
+  .poolcard .sub{font-size:12.5px; color:var(--ink-soft);}
+  .poolcard.done{opacity:.55;}
+  .poolcard.done h3{text-decoration:line-through;}
+  .pooldots{display:flex; gap:5px; justify-content:center; margin:6px 0 16px;}
+  .pooldots span{width:9px; height:9px; border-radius:50%; background:var(--line);}
+  .pooldots span.f{background:var(--sage);}
+  .checkbtn{
+    width:30px; height:30px; border-radius:50%; border:2px solid var(--sage); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:15px; color:#fff;
+  }
+  .checkbtn.on{background:var(--sage);}
+  /* Shopping */
+  .shopitem{
+    display:flex; align-items:center; gap:12px; padding:10px 4px; border-bottom:1px dashed var(--line); font-size:15px;
+  }
+  .shopitem .from{font-size:11.5px; color:var(--ink-soft); display:block;}
+  .shopitem.done{opacity:.45;}
+  .shopitem.done .nm{text-decoration:line-through;}
+  .shopitem .qty{margin-left:auto; font-weight:600; color:var(--terra); font-size:13.5px; white-space:nowrap;}
+  .sq{
+    width:26px; height:26px; border-radius:8px; border:2px solid var(--sage); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:14px; color:#fff;
+  }
+  .sq.on{background:var(--sage);}
+  .addrow{display:flex; gap:8px; margin-top:12px;}
+  /* Cook mode */
+  .cook{
+    position:fixed; inset:0; z-index:100; background:var(--cream); overflow-y:auto;
+    display:flex; flex-direction:column;
+  }
+  .cook .top{
+    display:flex; align-items:center; justify-content:space-between; padding:16px 20px;
+    border-bottom:1.5px solid var(--line); background:var(--paper); position:sticky; top:0;
+  }
+  .cook .top h3{font-size:17px; max-width:52%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .servtoggle{display:flex; gap:4px; background:var(--cream); border-radius:999px; padding:3px; border:1.5px solid var(--line);}
+  .servtoggle button{padding:5px 13px; border-radius:999px; font-size:13.5px; font-weight:600; color:var(--ink-soft);}
+  .servtoggle button.on{background:var(--terra); color:#fff;}
+  .cook .mid{flex:1; display:flex; flex-direction:column; justify-content:center; padding:34px 26px; max-width:640px; margin:0 auto; width:100%;}
+  .cook .stepno{font-family:'Fraunces',serif; color:var(--terra); font-size:17px; font-style:italic; margin-bottom:14px;}
+  .cook .steptext{font-family:'Fraunces',serif; font-size:clamp(24px,5.4vw,34px); line-height:1.4; font-weight:600;}
+  .cook .inglist .q{min-width:78px;}
+  .cook .inglist li{font-size:17.5px; padding:10px 0;}
+  .cook .nav{
+    display:flex; gap:12px; padding:18px 20px 30px; max-width:640px; margin:0 auto; width:100%;
+  }
+  .cook .nav .btn{flex:1; padding:16px; font-size:17px;}
+  .cook .progress{display:flex; gap:5px; justify-content:center; padding:10px;}
+  .cook .progress span{width:8px; height:8px; border-radius:50%; background:var(--line);}
+  .cook .progress span.on{background:var(--terra);}
+  .cook .close{font-size:14px; color:var(--ink-soft); font-weight:500;}
+  /* Emoji fallback monogram */
+  .monogram{
+    font-family:'Fraunces',serif; font-weight:600; font-size:.7em;
+    width:1.55em; height:1.55em; border-radius:50%; border:2px dashed rgba(59,50,38,.28);
+    display:flex; align-items:center; justify-content:center; color:rgba(59,50,38,.55);
+  }
+  /* Cook mode extrák */
+  .cookchips{display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; align-items:center;}
+  .chip{
+    font-size:14px; padding:7px 15px; border-radius:999px; font-weight:600;
+    border:1.5px solid var(--line); background:var(--paper); display:inline-flex; align-items:center; gap:6px;
+  }
+  .chip.time{border-color:var(--mustard); color:#8A6B1F; background:var(--mustard-soft); cursor:pointer;}
+  .chip.time.set{background:var(--mustard); color:#fff; border-color:var(--mustard);}
+  .chip.temp{border-color:var(--terra); color:var(--terra); background:var(--terra-soft);}
+  .hl-time{background:var(--mustard-soft); border-radius:8px; padding:0 6px; color:#8A6B1F; white-space:nowrap;}
+  .hl-temp{background:var(--terra-soft); border-radius:8px; padding:0 6px; color:var(--terra); white-space:nowrap;}
+  .duotag{
+    display:inline-block; font-size:12.5px; font-weight:600; padding:3px 13px;
+    border-radius:999px; margin-bottom:12px;
+  }
+  .duotag.duoA{background:var(--sage-soft); color:var(--sage);}
+  .duotag.duoB{background:var(--plum-soft); color:var(--plum);}
+  .duotag.duoK{background:var(--terra-soft); color:var(--terra);}
+  .meetbox{
+    background:var(--terra-soft); border:1.5px dashed var(--terra); border-radius:12px;
+    padding:9px 14px; font-size:14.5px; margin-bottom:14px; color:var(--terra); font-weight:600;
+  }
+  .preplist{list-style:none; margin-top:2px;}
+  .preplist li{
+    display:flex; gap:11px; align-items:center; padding:8px 0;
+    border-bottom:1px dashed var(--line); font-size:15px; cursor:pointer; user-select:none;
+  }
+  .preplist li .pv{
+    width:22px; height:22px; border-radius:7px; border:2px solid var(--sage); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff;
+  }
+  .preplist li.on .pv{background:var(--sage);}
+  .preplist li.on{opacity:.5; text-decoration:line-through;}
+  .cooknote{margin-top:24px;}
+  .cooknotebtn{
+    font-size:13.5px; color:var(--ink-soft); font-weight:500;
+    border:1.5px dashed var(--line); border-radius:999px; padding:7px 15px; background:var(--paper);
+  }
+  /* „Legközelebb erre figyeljünk” blokk */
+  .nexttime{
+    background:var(--terra-soft); border:1.5px dashed var(--terra); border-radius:12px;
+    padding:13px 16px; margin-bottom:16px;
+  }
+  .nexttime .nt-label{
+    font-size:11.5px; font-weight:600; letter-spacing:1.3px; text-transform:uppercase;
+    color:var(--terra); margin-bottom:4px;
+  }
+  .nexttime .nt-note{font-style:italic; font-family:'Fraunces',serif; font-size:15.5px;}
+  .nt-chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px;}
+  .ntchip{
+    font-size:12px; font-weight:600; background:var(--paper); border:1.5px solid var(--terra);
+    color:var(--terra); border-radius:999px; padding:2px 11px;
+  }
+  /* Főzési napló timeline */
+  .timeline{position:relative; padding-left:24px;}
+  .timeline::before{
+    content:''; position:absolute; left:5px; top:8px; bottom:8px; width:2px;
+    background:var(--line); border-radius:2px;
+  }
+  .tl-entry{position:relative; padding:0 0 18px;}
+  .tl-entry::before{
+    content:''; position:absolute; left:-24px; top:5px; width:12px; height:12px;
+    border-radius:50%; background:var(--sage); border:2.5px solid var(--paper);
+    box-shadow:0 0 0 1.5px var(--line);
+  }
+  .tl-entry.no::before{background:var(--plum);}
+  .tl-date{font-size:12px; color:var(--ink-soft); margin-bottom:2px;}
+  .tl-latest{
+    display:inline-block;
+    font-size:10.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    background:var(--sage-soft); color:var(--sage); border-radius:999px; padding:1px 8px; margin-left:7px;
+  }
+  .tl-main{font-size:14px; font-weight:500;}
+  .tl-mood{font-size:13px; color:var(--ink-soft); font-style:italic; font-family:'Fraunces',serif;}
+  .tl-note{
+    font-size:13.5px; margin-top:5px; background:var(--mustard-soft);
+    border-radius:9px; padding:6px 11px; display:inline-block;
+  }
+  .tl-photo{
+    display:block; width:min(260px,100%); margin-top:8px; border-radius:10px;
+    border:1.5px solid var(--line); object-fit:cover;
+  }
+  .tl-note .tl-nlabel{font-size:11px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:#8A6B1F; display:block;}
+  .verscap{font-size:12.5px; color:var(--ink-soft); font-style:italic; font-family:'Fraunces',serif; margin:-6px 0 14px;}
+  .ntdone{
+    display:block; margin-top:10px; font-size:12px; font-weight:600;
+    color:var(--terra); border:1.5px solid var(--terra); border-radius:999px;
+    padding:4px 13px; background:var(--paper);
+  }
+  /* Kilépés-őr a főzés módban */
+  .exitbar{
+    background:var(--mustard-soft); border-bottom:1.5px dashed var(--mustard);
+    padding:12px 20px; font-size:14px; display:flex; gap:9px; align-items:center;
+    flex-wrap:wrap; justify-content:center;
+  }
+  /* Mentés fájlba / betöltés sor */
+  .datarow{
+    display:flex; gap:10px; align-items:center; justify-content:center;
+    margin-top:30px; flex-wrap:wrap;
+  }
+  .datarow .hint{margin:0; width:100%; text-align:center;}
+  /* Rating */
+  .ratebig{display:flex; gap:10px; margin:10px 0 22px;}
+  .ratebig button{
+    flex:1; padding:16px; border-radius:14px; border:2px solid var(--line); background:var(--paper);
+    font-size:16.5px; font-weight:600;
+  }
+  .ratebig button.yes.on{border-color:var(--sage); background:var(--sage-soft); color:var(--sage);}
+  .ratebig button.no.on{border-color:var(--danger); background:#F3DCD6; color:var(--danger);}
+  .scale5{display:flex; gap:8px; margin:10px 0 22px;}
+  .scale5 button{
+    flex:1; padding:13px 0; border-radius:12px; border:2px solid var(--line); background:var(--paper);
+    font-size:17px; font-weight:700; font-family:'Fraunces',serif;
+  }
+  .scale5 button.on{border-color:var(--mustard); background:var(--mustard-soft); color:var(--mustard);}
+  .ratelabel{font-family:'Fraunces',serif; font-size:20px; font-weight:600; margin-bottom:4px;}
+  .nutribox{
+    border:1.5px solid var(--line); background:var(--paper); border-radius:12px;
+    padding:12px 14px; margin:12px 0 16px;
+  }
+  .nutritop{display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px;}
+  .nutrikcal{font-size:18px; font-weight:700; color:var(--terra);}
+  .nutrisrc{font-size:12px; color:var(--ink-soft); font-style:italic;}
+  .photopick{
+    display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0 14px;
+  }
+  .photo-preview{
+    width:86px; height:86px; object-fit:cover; border-radius:10px; border:1.5px solid var(--line);
+  }
+  .divider{height:1.5px; background:var(--line); margin:26px 0; border:none;}
+  h2.pagetitle{font-size:24px; margin-bottom:4px;}
+  .pagesub{color:var(--ink-soft); font-size:14px; margin-bottom:18px; font-style:italic; font-family:'Fraunces',serif;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="app-config.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState, useMemo, useEffect} = React;
+
+/* ---------------- Konstansok, segédfüggvények ---------------- */
+
+const STATUSES = {
+  mentve:       {label:'Mentve',        bg:'#EDE7DA', fg:'#7A6E5C'},
+  kiprobalando: {label:'Kipróbálandó',  bg:'#F4E8CB', fg:'#A87A20'},
+  foztuk:       {label:'Főztük',        bg:'#E4E9DB', fg:'#5F6F4E'},
+  kedvenc:      {label:'Kedvenc ♥',     bg:'#F3DCCF', fg:'#C05B33'},
+  nemjottbe:    {label:'Nem jött be',   bg:'#EFDEE4', fg:'#8C5A6B'},
+};
+const STATUS_KEYS = Object.keys(STATUSES);
+const THUMB_BGS = ['#F3DCCF','#E4E9DB','#F4E8CB','#EFDEE4','#E3E4EE','#EDE7DA'];
+const EMOJIS = ['🍲','🥘','🍝','🥗','🍗','🐟','🌶','🍄','🎃','🥞','🍞','🍰','🍜','🥟','🍆','🥕'];
+function apiUrl(path){
+  const base = (window.KM_CONFIG && window.KM_CONFIG.apiBase || '').replace(/\/$/, '');
+  return base ? base + path : path;
+}
+function apiFetch(path, options={}){
+  const token = window.KM_CONFIG && window.KM_CONFIG.apiToken;
+  const headers = {...(options.headers || {})};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  return fetch(apiUrl(path), {...options, headers});
+}
+
+const UNITS = ['dkg','kg','g','db','ek','tk','dl','ml','l','csipet','gerezd','csokor','szál','csomag','bögre','marék','evőkanál','teáskanál','kanál','fej','szelet','tasak','doboz','konzerv','tbsp','tsp','cup','cups','clove','cloves','oz','lb'];
+const WORD_Q = {'fél':0.5,'negyed':0.25,'háromnegyed':0.75,'másfél':1.5,'egy':1,'két':2,'kettő':2,'három':3,'half':0.5};
+
+/* --------- Angol → magyar normalizálás (caption-importokhoz) --------- */
+
+const EN_UNIT_MAP = {tbsp:'ek', tsp:'tk', cup:'bögre', cups:'bögre', clove:'gerezd', cloves:'gerezd'};
+const EN_ING_WORDS = [
+  [/chicken breasts?/gi,'csirkemell'], [/chicken thighs?/gi,'csirkecomb'], [/\bchicken\b/gi,'csirke'],
+  [/\bgarlic\b/gi,'fokhagyma'], [/\bbutter\b/gi,'vaj'], [/\bheavy cream\b/gi,'tejszín'], [/\bcream\b/gi,'tejszín'],
+  [/\bsalt\b/gi,'só'], [/\bblack pepper\b/gi,'bors'], [/\bpepper\b/gi,'bors'], [/\bonions?\b/gi,'hagyma'],
+  [/\bolive oil\b/gi,'olívaolaj'], [/\boil\b/gi,'olaj'], [/\bsugar\b/gi,'cukor'], [/\bflour\b/gi,'liszt'],
+  [/\beggs?\b/gi,'tojás'], [/\bparmesan\b/gi,'parmezán'], [/\bcheese\b/gi,'sajt'], [/\bmilk\b/gi,'tej'],
+  [/\bwater\b/gi,'víz'], [/\blemon juice\b/gi,'citromlé'], [/\blemons?\b/gi,'citrom'], [/\bhoney\b/gi,'méz'],
+  [/\brice\b/gi,'rizs'], [/\bpotato(?:es)?\b/gi,'krumpli'], [/\btomato(?:es)?\b/gi,'paradicsom'],
+  [/\bpasta\b/gi,'tészta'], [/\bparsley\b/gi,'petrezselyem'], [/\bbasil\b/gi,'bazsalikom'],
+];
+function huifyIng(name){
+  let s = name;
+  EN_ING_WORDS.forEach(([re, hu]) => { s = s.replace(re, hu); });
+  return s;
+}
+/* Lépések: csak akkor fordítunk, ha a mondat tényleg angolnak néz ki */
+const EN_STEP_RE = /\b(the|with|until|then|minutes?|tbsp|tsp|cups?|into|per side|simmer|sear|pour|preheat|bake|boil|whisk|stir|serve|heat|cook|mix)\b/i;
+const EN_STEP_PHRASES = [
+  [/\bsear the chicken\b/gi,'süsd le a csirkét'],
+  [/\badd the garlic\b/gi,'jöhet bele a fokhagyma'],
+  [/\bpour in the cream\b/gi,'öntsd hozzá a tejszínt'],
+  [/\bsimmer (\d+)\s*minutes?\b/gi,'rotyogtasd $1 percig'],
+  [/\bpreheat the oven to\b/gi,'melegítsd elő a sütőt:'],
+  [/(\d+)\s*minutes? per side\b/gi,'oldalanként $1 perc'],
+  [/(\d+)\s*minutes?\b/gi,'$1 perc'],
+  [/\bper side\b/gi,'oldalanként'],
+  [/\bsear\b/gi,'süsd le'], [/\bpour in\b/gi,'öntsd hozzá'], [/\bsimmer\b/gi,'rotyogtasd'],
+  [/\bstir\b/gi,'kevergesd'], [/\bmix\b/gi,'keverd össze'], [/\bwhisk\b/gi,'verd fel'],
+  [/\bserve\b/gi,'tálald'], [/\bboil\b/gi,'forrald fel'], [/\bbake\b/gi,'süsd meg a sütőben'],
+  [/\bheat\b/gi,'melegítsd'], [/\bcook\b/gi,'főzd'], [/\badd\b/gi,'add hozzá'],
+  [/\bthe\b/gi,'a'], [/\band\b/gi,'és'], [/\buntil\b/gi,'amíg'],
+];
+function huifyStep(s){
+  if (!EN_STEP_RE.test(s)) return s;
+  let t = s;
+  EN_STEP_PHRASES.forEach(([re, hu]) => { t = t.replace(re, hu); });
+  t = huifyIng(t).replace(/\s{2,}/g,' ').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : s;
+}
+const EN_TITLE_WORDS = [
+  [/\bgarlic\b/gi,'fokhagymás'], [/\bbuttery?\b/gi,'vajas'], [/\blemony?\b/gi,'citromos'],
+  [/\bcreamy\b/gi,'krémes'], [/\bcream\b/gi,'tejszínes'], [/\bcheesy\b/gi,'sajtos'],
+  [/\bhoney\b/gi,'mézes'], [/\bspicy\b/gi,'csípős'], [/\bchicken\b/gi,'csirke'], [/\bpasta\b/gi,'tészta'],
+];
+function huifyTitle(t){
+  let s = t.replace(/\b(the|easiest|easy|best|quickest|quick|simple|viral|perfect|ultimate|ever|recipe)\b/gi,'').trim();
+  EN_TITLE_WORDS.forEach(([re, hu]) => { s = s.replace(re, hu); });
+  s = huifyIng(s).replace(/\s{2,}/g,' ').trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : t;
+}
+
+function fmtQ(q){
+  if (typeof q === 'string') return q;
+  if (q == null || isNaN(q)) return '';
+  const r = Math.round(q * 100) / 100;
+  const whole = Math.floor(r);
+  const frac = Math.round((r - whole) * 100) / 100;
+  const fr = {0.25:'¼', 0.5:'½', 0.75:'¾'}[frac];
+  if (fr) return (whole ? whole : '') + fr;
+  return String(r).replace('.', ',');
+}
+function ingLineToText(i){
+  return [fmtQ(i.q), i.u, i.n].filter(Boolean).join(' ');
+}
+function parseIngLine(line){
+  let l = line.replace(/^[-•*·]\s*/, '').replace(/^kb\.?\s*/i, '').trim();
+  let q = null, rest = l;
+  const range = l.match(/^(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)\s+(.*)$/);
+  if (range){
+    q = `${range[1].replace(',', '.')}-${range[2].replace(',', '.')}`;
+    rest = range[3];
+    let u = '';
+    const first = rest.split(/\s+/)[0] ? rest.split(/\s+/)[0].toLowerCase().replace(/[.,]$/,'') : '';
+    if (UNITS.includes(first)){
+      u = EN_UNIT_MAP[first] || first;
+      rest = rest.split(/\s+/).slice(1).join(' ');
+    }
+    return {q, u, n: huifyIng(rest.trim() || l)};
+  }
+  const wm = l.match(/^(fél|negyed|háromnegyed|másfél|egy|két|kettő|három|half)\s+(.*)$/i);
+  const m = l.match(/^(\d+(?:[.,]\d+)?|½|¼|¾|\d+\s*\/\s*\d+)\s*(.*)$/);
+  if (wm){
+    q = WORD_Q[wm[1].toLowerCase()];
+    rest = wm[2];
+  } else if (m){
+    const raw = m[1].replace(',', '.');
+    if (raw === '½') q = 0.5; else if (raw === '¼') q = 0.25; else if (raw === '¾') q = 0.75;
+    else if (raw.includes('/')){ const [a,b] = raw.split('/').map(s=>parseFloat(s)); q = b ? a/b : null; }
+    else q = parseFloat(raw);
+    rest = m[2];
+  }
+  let u = '';
+  const first = rest.split(/\s+/)[0] ? rest.split(/\s+/)[0].toLowerCase().replace(/[.,]$/,'') : '';
+  if (UNITS.includes(first)){
+    u = EN_UNIT_MAP[first] || first;
+    rest = rest.split(/\s+/).slice(1).join(' ');
+  }
+  return {q, u, n: huifyIng(rest.trim() || l)};
+}
+function looksLikeIngredient(l){
+  if (l.length > 70) return false;
+  const low = l.toLowerCase();
+  // "15 perces...", "180 fokon...", "4 adag" — ez idő/hőfok/adag, nem hozzávaló
+  if (/^\d+\s*(perc|min\b|fok|°|adag|fő\b|személy)/i.test(l.trim())) return false;
+  if (/^kb\.?\s*\d/i.test(l.trim())) return true;
+  if (/^\d/.test(l.trim())) return true;
+  if (/^(fél|negyed|háromnegyed|másfél|egy|két|kettő|három|half)\s/i.test(low)) return true;
+  if (/ízlés szerint/.test(low)) return true;
+  return UNITS.some(u => low.includes(' ' + u + ' ') || low.startsWith(u + ' '));
+}
+/* Social caption tisztítás: CTA/reklám sorok, hashtagek, mentionök */
+const CTA_RE = /kövess|mentsd el|mentés későbbre|link.{0,10}bio|nézd (meg )?a végéig|videó végén|full recipe|recipe below|save this|follow (me|for)|subscribe|iratkozz|kattints|hirdetés|reklám|több receptért|kommentbe|comment below|dm me|giveaway|nyeremény|kuponkód/i;
+const VERB_RE = /^(főzd|főzzük|süsd|süssük|pirítsd|pirítjuk|keverd|keverjük|add\b|adjuk|öntsd|öntjük|olvaszd|forgasd|forgassuk|tedd|tegyük|hagyd|mehet\b|dobd|szórd|melegítsd|csepegtess|kend|gyúrd|szeleteld|vágd|aprítsd|formázz|reszeld|cook|bake|mix|stir|pour|boil|heat|sear|fry|whisk|simmer|serve|preheat)/i;
+function stripSocial(line){
+  return line
+    .replace(/#[\wÀ-ɏ]+/g, '')
+    .replace(/@[\w.À-ɏ]+/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+/* CTA mondatok kiszedése a sorból — a főzős rész maradjon meg */
+function stripCTA(line){
+  const parts = line.split(/(?<=[.!?])\s+/);
+  let hadCTA = false;
+  const kept = [];
+  for (const p of parts){
+    const m = p.match(CTA_RE);
+    if (!m){ kept.push(p); continue; }
+    hadCTA = true;
+    // ha a CTA a mondat közepén/végén kezdődik, az eleje még hasznos lehet
+    const before = p.slice(0, m.index).trim();
+    if (before.length > 8) kept.push(before);
+  }
+  return { text: kept.join(' ').trim(), hadCTA };
+}
+/* Hosszú, vesszőkkel tagolt elkészítés szétszedése lépésekre */
+function splitSteps(text){
+  const sentences = text.split(/(?<=[.!?])\s+/).filter(s=>s.trim());
+  const out = [];
+  for (const s of sentences){
+    const commas = (s.match(/,/g) || []).length;
+    if (s.length > 60 && commas >= 2){
+      const parts = s.split(/,\s*/);
+      for (const p of parts){
+        const words = p.trim().split(/\s+/).filter(Boolean);
+        if (out.length && (words.length <= 3 && !VERB_RE.test(p.trim()))){
+          out[out.length-1] += ', ' + p.trim();
+        } else if (p.trim()){
+          out.push(p.trim());
+        }
+      }
+    } else {
+      out.push(s.trim());
+    }
+  }
+  return out;
+}
+function timeEstimateFromLine(line){
+  let estimate = 0;
+  let found = false;
+  let rest = line;
+  const perSideRe = /(\d+)\s*(?:perc|min\b|minutes?)\s*(?:per side|oldalanként)|oldalanként\s*(\d+)\s*(?:perc|min\b|minutes?)/gi;
+  rest = rest.replace(perSideRe, (m, a, b) => {
+    estimate += (parseInt(a || b) || 0) * 2;
+    found = true;
+    return '';
+  });
+  for (const tm of rest.matchAll(/(\d+)\s*(perc|min\b|minutes?)/gi)){
+    estimate += parseInt(tm[1]) || 0;
+    found = true;
+  }
+  return found ? estimate : null;
+}
+function parseRecipeText(text){
+  const rawLines = text.split('\n');
+  const ingHdr = /hozzával|alapanyag|ingredients/i, stepHdr = /elkészít|készítés|lépések|instrukci|így készül|instructions|method|directions/i;
+  let captionish = /[#@]/.test(text) || CTA_RE.test(text);
+  const approx = /\bkb\.?\s*\d/i.test(text);
+  let section = 'intro';
+  const ings = [], stepsRaw = [];
+  let title = '', servings = null, time = null, temp = null;
+  for (const raw of rawLines){
+    const cleaned = stripCTA(stripSocial(raw));
+    if (cleaned.hadCTA) captionish = true;
+    const l = cleaned.text;
+    if (!l) continue;
+    const sm = l.match(/(\d+)\s*(adag|fő|személy|servings?)/i) || l.match(/serves\s*(\d+)/i);
+    if (sm && !servings) servings = parseInt(sm[1]);
+    // Egy soron belül összeadjuk az időket ("4 perc oldalanként + 10 perc" → kb. 18 perc).
+    const lineTime = timeEstimateFromLine(l);
+    if (lineTime) time = Math.max(time || 0, lineTime);
+    const cm = l.match(/(\d{2,3})\s*(?:°\s*[CF]|fok|degrees)/i); if (cm && !temp) temp = parseInt(cm[1]);
+    if (ingHdr.test(l) && l.length < 40){ section = 'ing'; continue; }
+    if (stepHdr.test(l) && l.length < 40){ section = 'steps'; continue; }
+    if (section === 'intro'){
+      if (looksLikeIngredient(l)){ section = 'ing'; ings.push(parseIngLine(l)); }
+      else if (VERB_RE.test(l)){ section = 'steps'; stepsRaw.push(l); }
+      else if (!title && l.length < 60 && !/http|www\./i.test(l)) title = l;
+      // hosszú sztorizós / reklám bekezdéseket eldobjuk
+      continue;
+    }
+    if (section === 'ing'){
+      // "180 fokon 12 perc", "air fryer 12 perc" — ez idő/hőfok infó, már kiszedtük, nem hozzávaló
+      if (/^(\d+\s*(perc|min\b|fok|°)|air\s*fryer)/i.test(l) && l.length < 35) continue;
+      if (VERB_RE.test(l) || l.length > 90){ section = 'steps'; stepsRaw.push(l); }
+      else ings.push(parseIngLine(l));
+      continue;
+    }
+    stepsRaw.push(l);
+  }
+  const flat = stepsRaw
+    .flatMap(splitSteps)
+    .map(s => s.replace(/^\d+[.)]\s*/, '').trim())
+    .filter(Boolean)
+    .map(huifyStep);
+  // túl rövid töredékeket ("citromot és tejszínt") az előző lépéshez fűzzük
+  const steps = [];
+  for (const s of flat){
+    if (steps.length && s.split(/\s+/).length <= 3 && !VERB_RE.test(s)){
+      steps[steps.length-1] = steps[steps.length-1].replace(/\.\s*$/,'') + ', ' + s.charAt(0).toLowerCase() + s.slice(1);
+    } else steps.push(s);
+  }
+  return {title: title ? huifyTitle(title) : title, servings, time, temp, ings, steps, captionish, approx};
+}
+function slugToTitle(url){
+  try{
+    const u = new URL(url);
+    let slug = u.pathname.split('/').filter(Boolean).pop() || '';
+    slug = decodeURIComponent(slug).replace(/\.(html?|php)$/,'').replace(/[-_+]/g,' ').replace(/\b\d{3,}\b/g,'').trim();
+    if (!slug || slug.length < 4 || /^[\d\s]*$/.test(slug) || slug.startsWith('@')) return '';
+    return slug.charAt(0).toUpperCase() + slug.slice(1);
+  }catch(e){ return ''; }
+}
+function hostOf(url){
+  try{ return new URL(url).hostname.replace('www.',''); }catch(e){ return 'link'; }
+}
+function srcIcon(source){
+  return source.type === 'link' ? '🔗' : source.type === 'video' ? '🎬' : '✍️';
+}
+function srcLabel(source){
+  return source.label + (source.caption ? ' + caption' : '');
+}
+/* Import-út emberi nyelven — a Forrásverzió fülön jelenik meg */
+const IMPORT_PATH_LABELS = {
+  'schema': '🌐 strukturált receptadat (schema.org)',
+  'microdata': '🌐 strukturált receptadat (microdata)',
+  'readability': '🌐 az oldal szövegéből olvasva',
+  'text-parser': '📋 szövegből / captionből parsolva',
+  'template-fallback': '📦 sablonból indult — nem valódi beolvasás',
+};
+
+/* --------- Emoji-render ellenőrzés: ha négyzet lenne, monogram jön --------- */
+
+const _emojiCache = {};
+function emojiRenders(e){
+  if (_emojiCache[e] != null) return _emojiCache[e];
+  try{
+    const c = document.createElement('canvas');
+    c.width = c.height = 20;
+    const x = c.getContext('2d');
+    x.textBaseline = 'top';
+    x.font = '16px "Segoe UI Emoji","Apple Color Emoji",sans-serif';
+    x.fillText(e, 0, 0);
+    const data = x.getImageData(0, 0, 20, 20).data;
+    let colored = false;
+    for (let i = 0; i < data.length; i += 4){
+      if (data[i+3] > 0 && !(data[i] === data[i+1] && data[i+1] === data[i+2])){ colored = true; break; }
+    }
+    return _emojiCache[e] = colored;
+  }catch(err){ return _emojiCache[e] = true; }
+}
+
+/* --------- Főzés mód: ketten főzünk + előkészítés + kiemelések --------- */
+
+const DUO_LABELS = {
+  A:{t:'🔪 Egyikünk — aprítás, előkészítés', c:'duoA'},
+  B:{t:'🍯 Másikunk — szósz, köret, melegítés', c:'duoB'},
+  K:{t:'🤝 Közös', c:'duoK'},
+};
+function assignStep(s){
+  const low = s.toLowerCase();
+  if (/aprít|vág|szeletel|kariká|kocká|csíkoz|hámoz|tisztít|reszel/.test(low)) return 'A';
+  if (/szósz|tejszín|öntsd|felönt|forral|alaplé|olvaszd|olvaszt|melegít|előmelegít|sütő|rizs|köret|kifőz|főzd ki|dinsztel/.test(low)) return 'B';
+  return 'K';
+}
+function meetText(s, isLast){
+  const low = s.toLowerCase();
+  if (isLast || /tálal/.test(low)) return '🍽 Tálalás együtt';
+  if (/serpenyő|wok|forgat|visszatesz/.test(low)) return '🥘 Mehet minden egy serpenyőbe';
+  return '🤝 Most találkozik a két ág';
+}
+function prepChecklist(v){
+  const txt = v.steps.join(' ').toLowerCase();
+  const items = [];
+  if (/vág|aprít|szeletel|kariká|csíkoz|kocká|hámoz/.test(txt)) items.push('vágódeszka + éles kés');
+  if (/serpenyő|pirít|süsd le|süt|wok/.test(txt)) items.push('serpenyő a tűzhelyre');
+  if (/kifőz|főzd ki|leves|forral|lábas/.test(txt)) items.push('lábas vízzel');
+  if (/reszel/.test(txt)) items.push('reszelő');
+  if (v.temp) items.push('sütő előmelegítése ' + v.temp + ' °C-ra');
+  items.push('minden hozzávaló kimérve, kéznél');
+  return items;
+}
+function renderStepText(s){
+  const parts = s.split(/(\d+(?:\s*[-–]\s*\d+)?\s*perc\w*|\d{2,3}\s*fok\w*)/g);
+  return parts.map((p, i) => {
+    if (/^\d/.test(p) && /perc/.test(p)) return <span className="hl-time" key={i}>⏱ {p}</span>;
+    if (/^\d/.test(p) && /fok/.test(p)) return <span className="hl-temp" key={i}>🌡 {p}</span>;
+    return <React.Fragment key={i}>{p}</React.Fragment>;
+  });
+}
+
+/* --------- Főzés utáni memória: „legközelebb” jelek + hangulat --------- */
+
+function nextSignals(note){
+  if (!note) return [];
+  const low = note.toLowerCase();
+  const out = [];
+  for (const m of low.matchAll(/(több|kevesebb)\s+([a-záéíóöőúüű]+)/g)) out.push(m[1] + ' ' + m[2]);
+  for (const m of low.matchAll(/\d+\s*helyett\s*\d+\s*(?:perc|fok)?/g)) out.push(m[0].replace(/\s+/g,' ').trim());
+  for (const m of low.matchAll(/(\d{2,3})\s*fok/g)) out.push(m[1] + ' fok');
+  return [...new Set(out)].slice(0, 4);
+}
+function moodLine(r){
+  if (!r.again) return 'Ez nem a mi ízlésünk — pipa, tudjuk.';
+  if (!r.hassle) return 'Bevált — a macerát most nem pontoztuk.';
+  if (r.hassle <= 2) return 'Nyugodt, könnyű főzés volt.';
+  if (r.hassle >= 4) return 'Megérte, de rendesen elfáradtunk.';
+  return 'Bevált — még csiszolgatjuk kicsit.';
+}
+
+/* --------- Okos link-import: sablonkönyvtár + videó-felismerés --------- */
+
+const VIDEO_RE = /tiktok|youtube|youtu\.be|instagram|reels|shorts/i;
+const VIDEO_FLAGS = ['mennyiség becsült', 'hőfok nem hangzott el', 'idő videó alapján becsült', 'ellenőrizd főzés előtt'];
+const LINK_FLAGS = ['szimulált beolvasás — nézd át a mezőket', 'mennyiségek becsültek'];
+const TEXT_FLAGS = ['a beillesztett szövegből olvastuk ki — ellenőrizd'];
+
+/* Beépített teszt-captionök a fejlesztéshez / kipróbáláshoz */
+const DEMO_CAPTIONS = [
+  { label:'🍋 citromos tészta (HU)', text:
+`15 perces citromos tészta 🍋
+200g spagetti
+2 ek vaj
+1 citrom leve
+fél bögre főzővíz
+parmezán
+Főzd ki a tésztát, olvaszd meg a vajat, mehet rá a citrom, főzővíz, parmezán, összeforgat. Mentés későbbre! #dinner #pasta` },
+  { label:'🍗 garlic chicken (EN)', text:
+`the easiest garlic butter chicken 😍 save this dinner idea!
+2 chicken breasts
+3 cloves garlic
+2 tbsp butter
+1 cup cream
+salt
+Sear the chicken 4 minutes per side, add the garlic, pour in the cream, simmer 10 minutes. follow for more @cookwithme #easydinner #chicken` },
+  { label:'🍪 bögrés keksz (HU)', text:
+`Bögrés kakaós keksz 🍪 nézd a végéig!
+kb 200g liszt
+fél bögre kakaó
+1 tojás
+10 dkg vaj
+180 fokon 12 perc
+keverd össze, formázz golyókat, süsd meg. link a bioban @sutimester #baking #cookies` },
+];
+
+const TPL = (title, emoji, bg, servings, time, temp, ings, steps, tags) =>
+  ({title, emoji, bg, servings, time, temp, ings: ings.map(([q,u,n])=>({q,u,n})), steps, tags: tags || []});
+
+const TEMPLATES = [
+  { keys:['pasta','tészta','teszta','spaghetti','spagetti','gnocchi','penne','carbonara','lasagn'],
+    tpl: TPL('Tejszínes gombás tészta', '🍝', '#F4E8CB', 2, 25, null, [
+      [25,'dkg','tészta (spagetti vagy penne)'],[30,'dkg','barna csiperke'],[2,'dl','főzőtejszín'],
+      [1,'db','kisebb vöröshagyma'],[2,'gerezd','fokhagyma'],[5,'dkg','reszelt parmezán'],
+      [1,'ek','olívaolaj'],[1,'tk','só'],[0.5,'tk','frissen őrölt bors'],
+    ],[
+      'A tésztát lobogó sós vízben al dentére főzzük, egy bögre főzővizet félreteszünk.',
+      'A felszeletelt gombát az olívaolajon aranybarnára pirítjuk.',
+      'Hozzáadjuk az apróra vágott hagymát és a fokhagymát, 2-3 percig együtt dinszteljük.',
+      'Felöntjük a tejszínnel, sózzuk, borsozzuk, pár percig rotyogtatjuk.',
+      'Beleforgatjuk a tésztát és a parmezánt, a félretett főzővízzel állítjuk be a krémességet.',
+    ], ['gyors','olcsó'])},
+  { keys:['chicken','csirke'],
+    tpl: TPL('Fokhagymás serpenyős csirke', '🍗', '#F3DCCF', 2, 35, null, [
+      [2,'db','csirkemellfilé'],[3,'gerezd','fokhagyma'],[2,'ek','olívaolaj'],[1,'db','citrom'],
+      [1,'tk','só'],[0.5,'tk','bors'],[1,'csokor','friss petrezselyem'],
+    ],[
+      'A csirkemellet sózzuk, borsozzuk, és hagyjuk szobahőmérsékletűre melegedni.',
+      'Forró serpenyőben, az olajon oldalanként 4-5 perc alatt aranybarnára sütjük.',
+      'A zúzott fokhagymát az utolsó percben adjuk hozzá, hogy meg ne égjen.',
+      'Citromlével meglocsoljuk, petrezselyemmel megszórjuk, lefedve 5 percet pihentetjük.',
+    ], ['gyors','egyserpenyős'])},
+  { keys:['curry'],
+    tpl: TPL('Kókusztejes zöldségcurry', '🍛', '#EDE7DA', 4, 40, null, [
+      [1,'konzerv','kókusztej'],[2,'ek','currypaszta'],[1,'db','vöröshagyma'],[2,'gerezd','fokhagyma'],
+      [40,'dkg','vegyes zöldség (édesburgonya, karfiol, zöldborsó)'],[1,'db','lime'],[1,'ek','olaj'],[1,'tk','só'],
+    ],[
+      'A hagymát az olajon megdinszteljük, hozzáadjuk a currypasztát és a fokhagymát.',
+      'Beledobjuk a felkockázott zöldségeket, átforgatjuk, hogy a paszta mindent bevonjon.',
+      'Felöntjük a kókusztejjel, sózzuk, és fedő alatt 20-25 perc alatt puhára főzzük.',
+      'Lime levével ízesítjük, rizzsel tálaljuk.',
+    ], ['egyserpenyős','maradékbarát'])},
+  { keys:['soup','leves'],
+    tpl: TPL('Házi zöldségleves', '🍲', '#E4E9DB', 4, 45, null, [
+      [2,'db','sárgarépa'],[1,'db','fehérrépa'],[0.25,'db','zellergumó'],[1,'db','vöröshagyma'],
+      [1.5,'l','víz vagy alaplé'],[10,'dkg','apró tészta'],[1,'csokor','petrezselyem'],[1,'tk','só'],
+    ],[
+      'A zöldségeket megtisztítjuk és felkarikázzuk, a hagymát egészben hagyjuk.',
+      'Mindent felteszünk főni a vízben, sózzuk, és lassú tűzön 30 percig gyöngyöztetjük.',
+      'A tésztát külön kifőzzük, hogy a leves tiszta maradjon.',
+      'Tálaláskor tésztával és friss petrezselyemmel kínáljuk.',
+    ], ['comfort','olcsó'])},
+  { keys:['cake','süti','suti','torta','cookie','brownie','muffin','dessert','desszert','piskota','piskóta','pite','meggyes','almas','almás','kakaos','kakaós','turos','túrós'],
+    tpl: TPL('Klasszikus kevert süti', '🍰', '#EFDEE4', 6, 50, 170, [
+      [25,'dkg','finomliszt'],[15,'dkg','cukor'],[3,'db','tojás'],[1,'dl','olaj'],[2,'dl','tej'],
+      [1,'csomag','sütőpor'],[1,'csomag','vaníliás cukor'],
+    ],[
+      'A sütőt 170 fokra előmelegítjük, egy közepes tepsit sütőpapírral bélelünk.',
+      'A tojásokat a cukorral és a vaníliás cukorral habosra keverjük.',
+      'Hozzáadjuk az olajat és a tejet, majd beleforgatjuk a sütőporos lisztet.',
+      'A tepsibe öntjük, és 35-40 perc alatt készre sütjük. Tűpróba!',
+    ], ['sütős'])},
+  { keys:['rakott','krumpli','burgonya','gratin','csőben','csoben'],
+    tpl: TPL('Rakott krumpli háziasan', '🥔', '#F4E8CB', 4, 65, 180, [
+      [80,'dkg','krumpli'],[5,'db','tojás'],[20,'dkg','kolbász vagy sonka'],[3,'dl','tejföl'],
+      [10,'dkg','reszelt sajt'],[1,'tk','só'],[0.5,'tk','bors'],
+    ],[
+      'A krumplit héjában, a tojásokat keményre főzzük, majd mindent felkarikázunk.',
+      'Egy sütőtálba rétegezzük a krumplit, tojást, kolbászt és tejfölt.',
+      'A tetejére tejföl és reszelt sajt kerül.',
+      '180 fokon 30-35 perc alatt összesütjük, amíg a teteje aranybarna.',
+    ], ['sütős','comfort'])},
+  { keys:['palacsinta','pancake','crepe','amerikai-palacsinta','amerikai_palacsinta'],
+    tpl: TPL('Puha házi palacsinta', '🥞', '#F3DCCF', 4, 35, null, [
+      [20,'dkg','finomliszt'],[2,'db','tojás'],[3,'dl','tej'],[1,'dl','szódavíz'],
+      [1,'ek','cukor'],[1,'csipet','só'],[1,'ek','olaj'],
+    ],[
+      'A lisztet, tojást, tejet, cukrot és sót simára keverjük.',
+      'Szódavízzel lazítjuk, majd 10 percet pihentetjük.',
+      'Vékonyan olajozott serpenyőben egyesével kisütjük a palacsintákat.',
+      'Lekvárral, kakaóval vagy túróval töltve tálaljuk.',
+    ], ['comfort','olcsó'])},
+  { keys:['rizotto','rizottó','risotto','gomba','mushroom'],
+    tpl: TPL('Krémes gombás rizottó', '🍄', '#E4E9DB', 2, 45, null, [
+      [20,'dkg','rizottórizs'],[30,'dkg','gomba'],[1,'db','vöröshagyma'],[1,'dl','fehérbor'],
+      [7,'dl','alaplé'],[5,'dkg','parmezán'],[3,'dkg','vaj'],[1,'ek','olívaolaj'],
+    ],[
+      'A gombát felszeleteljük és kevés olajon megpirítjuk, majd félretesszük.',
+      'A hagymát vajon üvegesre dinszteljük, hozzáadjuk a rizst, és 2 percig pirítjuk.',
+      'Felöntjük borral, majd merőkanalanként adagoljuk a meleg alaplevet.',
+      'Amikor krémes és al dente, belekeverjük a gombát, parmezánt és egy kevés vajat.',
+    ], ['comfort'])},
+  { keys:['hal','lazac','salmon','tonhal','fish'],
+    tpl: TPL('Citromos serpenyős hal', '🐟', '#E3E4EE', 2, 25, null, [
+      [2,'szelet','halfilé'],[1,'db','citrom'],[2,'gerezd','fokhagyma'],[2,'ek','vaj'],
+      [1,'ek','olívaolaj'],[1,'csokor','petrezselyem'],[0.5,'tk','só'],[0.5,'tk','bors'],
+    ],[
+      'A halat szárazra töröljük, sózzuk, borsozzuk.',
+      'Serpenyőben olajat és vajat melegítünk, majd oldalanként 3-4 perc alatt megsütjük.',
+      'Az utolsó percben hozzáadjuk a fokhagymát és a citrom levét.',
+      'Petrezselyemmel megszórva, frissen tálaljuk.',
+    ], ['gyors','egyserpenyős'])},
+  { keys:['saláta','salata','salad','bowl','tabbouleh','caprese'],
+    tpl: TPL('Laktató friss saláta', '🥗', '#E4E9DB', 2, 20, null, [
+      [1,'fej','saláta vagy bébispenót'],[20,'dkg','koktélparadicsom'],[1,'db','uborka'],
+      [10,'dkg','feta vagy mozzarella'],[2,'ek','olívaolaj'],[1,'ek','citromlé'],[1,'csipet','só, bors'],
+    ],[
+      'A zöldségeket megmossuk, falatnyi darabokra vágjuk.',
+      'Az olívaolajat citromlével, sóval és borssal kikeverjük.',
+      'A zöldségeket összeforgatjuk az öntettel és a sajttal.',
+      'Azonnal tálaljuk, vagy pirítóssal laktatóbbá tesszük.',
+    ], ['gyors','alacsony energia'])},
+  { keys:['fasirt','fasírt','húsgolyó','husgolyo','meatball','bolognai','ragu','chili','daralt','darált'],
+    tpl: TPL('Szaftos paradicsomos húsgombóc', '🍅', '#F3DCCF', 4, 45, null, [
+      [50,'dkg','darált hús'],[1,'db','tojás'],[4,'ek','zsemlemorzsa'],[2,'gerezd','fokhagyma'],
+      [1,'db','vöröshagyma'],[4,'dl','paradicsomszósz'],[1,'tk','oregánó'],[1,'tk','só'],
+    ],[
+      'A darált húst tojással, morzsával, sóval és fokhagymával összegyúrjuk.',
+      'Gombócokat formázunk, kevés olajon körbepirítjuk.',
+      'A hagymát megdinszteljük, ráöntjük a paradicsomszószt és fűszerezzük.',
+      'A gombócokat a szószban 20 perc alatt készre főzzük.',
+    ], ['comfort','maradékbarát'])},
+  { keys:['sertes','sertés','karaj','tarja','comb','pork','porkolt','pörkölt','paprikas','paprikás'],
+    tpl: TPL('Paprikás sertésragu', '🍲', '#F3DCCF', 4, 60, null, [
+      [60,'dkg','sertéshús kockázva'],[2,'db','vöröshagyma'],[2,'gerezd','fokhagyma'],[2,'ek','olaj'],
+      [1,'ek','fűszerpaprika'],[1,'db','paradicsom'],[1,'db','paprika'],[1,'tk','só'],
+    ],[
+      'A hagymát apróra vágjuk és olajon üvegesre dinszteljük.',
+      'Lehúzzuk a tűzről, elkeverjük benne a fűszerpaprikát, majd hozzáadjuk a húst.',
+      'Sózzuk, beletesszük a paprikát, paradicsomot és kevés vizet.',
+      'Fedő alatt 45-50 perc alatt puhára főzzük, közben pótoljuk a folyadékot.',
+    ], ['comfort','maradékbarát'])},
+  { keys:['tojas','tojás','omlett','frittata','shakshuka','reggeli','breakfast'],
+    tpl: TPL('Gyors tojásos serpenyő', '🍳', '#F4E8CB', 2, 20, null, [
+      [4,'db','tojás'],[1,'db','vöröshagyma'],[1,'db','paprika vagy paradicsom'],[2,'ek','tej vagy tejszín'],
+      [1,'ek','vaj'],[1,'csipet','só'],[1,'csipet','bors'],[1,'csokor','zöldfűszer'],
+    ],[
+      'A hagymát és a zöldséget apróra vágjuk, vajon pár percig pirítjuk.',
+      'A tojásokat tejjel, sóval és borssal felverjük.',
+      'A tojást a serpenyőbe öntjük, és közepes lángon krémesre sütjük.',
+      'Zöldfűszerrel megszórva, pirítóssal tálaljuk.',
+    ], ['gyors','olcsó'])},
+  { keys:['pizza','lepény','lepeny','focaccia','kenyer','kenyér','pogacsa','pogácsa'],
+    tpl: TPL('Sajtos házi lepény', '🍞', '#F4E8CB', 4, 55, 200, [
+      [35,'dkg','liszt'],[2,'dl','langyos víz'],[1,'csomag','szárított élesztő'],[1,'tk','só'],
+      [2,'ek','olívaolaj'],[15,'dkg','reszelt sajt'],[2,'ek','tejföl vagy paradicsomszósz'],
+    ],[
+      'A lisztet vízzel, élesztővel, sóval és olajjal puha tésztává gyúrjuk.',
+      'Letakarva 25 percig pihentetjük, majd tepsire nyújtjuk.',
+      'Megkenjük tejföllel vagy paradicsomszósszal, megszórjuk sajttal.',
+      '200 fokon 15-18 perc alatt aranybarnára sütjük.',
+    ], ['sütős','comfort'])},
+  { keys:['bab','lencse','csicseri','csicseriborso','csicseriborsó','fozelek','főzelék','bean','lentil'],
+    tpl: TPL('Paradicsomos babragu', '🥣', '#E4E9DB', 4, 35, null, [
+      [2,'konzerv','bab vagy csicseriborsó'],[1,'db','vöröshagyma'],[2,'gerezd','fokhagyma'],
+      [4,'dl','paradicsomszósz'],[1,'tk','füstölt paprika'],[1,'ek','olívaolaj'],[1,'tk','só'],
+    ],[
+      'A hagymát olajon megdinszteljük, hozzáadjuk a fokhagymát és a fűszereket.',
+      'Ráöntjük a paradicsomszószt és a leszűrt babot.',
+      '15-20 percig rotyogtatjuk, amíg sűrű, szaftos ragut kapunk.',
+      'Pirítóssal, rizzsel vagy tejföllel tálaljuk.',
+    ], ['olcsó','maradékbarát'])},
+  ];
+const DEFAULT_TPL = TPL('Sütőben sült egytálétel', '🥘', '#EDE7DA', 4, 50, 180, [
+  [60,'dkg','krumpli'],[30,'dkg','idényzöldség'],[1,'db','vöröshagyma'],[2,'ek','olívaolaj'],
+  [10,'dkg','reszelt sajt'],[1,'tk','só'],[0.5,'tk','bors'],
+],[
+  'A sütőt 180 fokra előmelegítjük.',
+  'A krumplit és a zöldségeket felkarikázzuk, a hagymát félholdakra vágjuk.',
+  'Mindent összeforgatunk az olajjal, sóval, borssal, és tepsibe rétegezzük.',
+  'Lefedve 35 percig sütjük, majd a sajttal megszórva pirosra sütjük.',
+], ['sütős','maradékbarát']);
+const FALLBACK_TPLS = [
+  DEFAULT_TPL,
+  TPL('Serpenyős zöldséges vacsora', '🥘', '#E4E9DB', 2, 30, null, [
+    [1,'db','vöröshagyma'],[2,'gerezd','fokhagyma'],[40,'dkg','vegyes zöldség'],[2,'ek','olívaolaj'],
+    [1,'tk','só'],[0.5,'tk','bors'],[1,'csokor','friss zöldfűszer'],
+  ],[
+    'A hagymát és fokhagymát apróra vágjuk, a zöldségeket falatnyi darabokra készítjük.',
+    'Forró serpenyőben az olajon lepirítjuk a zöldségeket.',
+    'Sózzuk, borsozzuk, és pár perc alatt roppanósra sütjük.',
+    'Friss zöldfűszerrel, pirítóssal vagy rizzsel tálaljuk.',
+  ], ['gyors','egyserpenyős']),
+  TPL('Gyors krémes tészta', '🍝', '#F4E8CB', 2, 25, null, [
+    [25,'dkg','tészta'],[2,'dl','főzőtejszín'],[2,'gerezd','fokhagyma'],[5,'dkg','parmezán'],
+    [1,'ek','vaj'],[1,'csipet','só, bors'],
+  ],[
+    'A tésztát sós vízben kifőzzük, kevés főzővizet félreteszünk.',
+    'A vajon megfuttatjuk a fokhagymát.',
+    'Felöntjük tejszínnel, belekeverjük a parmezánt.',
+    'A tésztát beleforgatjuk, főzővízzel lazítjuk.',
+  ], ['gyors']),
+  TPL('Egyszerű tepsis vacsora', '🍲', '#EFDEE4', 4, 55, 180, [
+    [60,'dkg','krumpli vagy édesburgonya'],[40,'dkg','zöldség'],[30,'dkg','csirke vagy sajt'],
+    [2,'ek','olívaolaj'],[1,'tk','só'],[1,'tk','fűszerkeverék'],
+  ],[
+    'A sütőt 180 fokra előmelegítjük.',
+    'A hozzávalókat falatnyi darabokra vágjuk és fűszeres olajjal összeforgatjuk.',
+    'Tepsire terítjük, lefedve 30 percig sütjük.',
+    'A végén fedés nélkül rápirítunk.',
+  ], ['sütős','maradékbarát']),
+  TPL('Rizses zöldséges egytál', '🍚', '#E4E9DB', 4, 35, null, [
+    [25,'dkg','rizs'],[1,'db','vöröshagyma'],[2,'gerezd','fokhagyma'],[40,'dkg','vegyes zöldség'],
+    [7,'dl','alaplé vagy víz'],[1,'ek','olaj'],[1,'tk','só'],[1,'csipet','bors'],
+  ],[
+    'A hagymát és fokhagymát olajon megdinszteljük.',
+    'Hozzáadjuk a rizst és a zöldségeket, pár percig átforgatjuk.',
+    'Felöntjük alaplével, sózzuk, borsozzuk.',
+    'Fedő alatt 18-20 perc alatt puhára pároljuk.',
+  ], ['olcsó','maradékbarát']),
+  TPL('Citromos joghurtos tál', '🥗', '#E4E9DB', 2, 25, null, [
+    [30,'dkg','zöldség vagy salátakeverék'],[15,'dkg','főtt gabona vagy pita'],[2,'dl','görög joghurt'],
+    [1,'db','citrom'],[1,'gerezd','fokhagyma'],[1,'ek','olívaolaj'],[1,'csipet','só, bors'],
+  ],[
+    'A zöldségeket falatnyi darabokra vágjuk.',
+    'A joghurtot citromlével, fokhagymával, sóval és borssal kikeverjük.',
+    'A gabonát vagy pitát a zöldségekkel tálba rendezzük.',
+    'A tetejére kanalazzuk a joghurtos szószt és olívaolajjal meglocsoljuk.',
+  ], ['gyors','alacsony energia']),
+  TPL('Paradicsomos serpenyős ragu', '🍅', '#F3DCCF', 4, 40, null, [
+    [1,'db','vöröshagyma'],[2,'gerezd','fokhagyma'],[40,'dkg','zöldség vagy hús'],
+    [4,'dl','paradicsomszósz'],[1,'tk','oregánó'],[1,'ek','olívaolaj'],[1,'tk','só'],
+  ],[
+    'A hagymát és fokhagymát olívaolajon megdinszteljük.',
+    'Hozzáadjuk a fő alapanyagot és pár perc alatt lepirítjuk.',
+    'Felöntjük paradicsomszósszal, fűszerezzük.',
+    '20 percig rotyogtatjuk, majd tésztával, rizzsel vagy kenyérrel tálaljuk.',
+  ], ['comfort','maradékbarát']),
+  TPL('Gyors tojásos vacsora', '🍳', '#F4E8CB', 2, 20, null, [
+    [4,'db','tojás'],[1,'db','vöröshagyma'],[1,'db','idényzöldség'],[2,'ek','tej'],
+    [1,'ek','vaj'],[1,'csipet','só'],[1,'csipet','bors'],
+  ],[
+    'A hagymát és zöldséget apróra vágjuk, vajon megpirítjuk.',
+    'A tojásokat tejjel, sóval és borssal felverjük.',
+    'A serpenyőbe öntjük és krémesre sütjük.',
+    'Pirítóssal vagy friss salátával tálaljuk.',
+  ], ['gyors','olcsó']),
+];
+
+/* Videós sablonok: gyors, "TikTok-vacsora" jellegű fogások */
+const VIDEO_TPLS = [
+  TPL('Villám citromos-fokhagymás tészta', '🍝', '#F4E8CB', 2, 15, null, [
+    [20,'dkg','spagetti'],[3,'gerezd','fokhagyma'],[1,'db','citrom (leve + héja)'],[3,'ek','vaj'],
+    [5,'dkg','parmezán'],[1,'csipet','chilipehely'],[1,'tk','só'],
+  ],[
+    'A tésztát sós vízben kifőzzük, egy bögre főzővizet félreteszünk.',
+    'A vajon megfuttatjuk a fokhagymát és a chilipehelyt.',
+    'Mehet rá a citrom leve és héja, majd a tészta egy kis főzővízzel.',
+    'Parmezánnal összeforgatjuk, azonnal tálaljuk.',
+  ], ['gyors','olcsó']),
+  TPL('Wokban pirított csirke zöldségekkel', '🥡', '#E4E9DB', 2, 20, null, [
+    [30,'dkg','csirkemell csíkokra vágva'],[1,'db','kaliforniai paprika'],[1,'db','sárgarépa'],
+    [2,'gerezd','fokhagyma'],[3,'ek','szójaszósz'],[1,'ek','méz'],[1,'ek','olaj'],[1,'db','újhagyma'],
+  ],[
+    'A csirkét forró wokban, az olajon 3-4 perc alatt lepirítjuk.',
+    'Hozzáadjuk a csíkozott zöldségeket és a fokhagymát, 3 percig pirítjuk.',
+    'Mehet rá a szójaszósz és a méz, összeforgatjuk, míg fényes bevonatot kap.',
+    'Újhagymával megszórva, rizzsel tálaljuk.',
+  ], ['gyors','egyserpenyős']),
+  TPL('Serpenyős fetás-paradicsomos penne', '🍅', '#F3DCCF', 2, 25, null, [
+    [25,'dkg','penne'],[25,'dkg','koktélparadicsom'],[15,'dkg','feta'],[2,'gerezd','fokhagyma'],
+    [2,'ek','olívaolaj'],[1,'csokor','friss bazsalikom'],[1,'csipet','só, bors'],
+  ],[
+    'A paradicsomot és a fetát az olajjal serpenyőben összesütjük, míg a paradicsom szétesik.',
+    'A fokhagymát hozzákeverjük, krémesre törjük az egészet.',
+    'A kifőtt tésztát beleforgatjuk, kevés főzővízzel lazítjuk.',
+    'Friss bazsalikommal tálaljuk.',
+  ], ['gyors','egyserpenyős']),
+];
+function matchTemplate(url){
+  const s = url.toLowerCase();
+  const hit = TEMPLATES.find(t => t.keys.some(k => s.includes(k)));
+  if (hit) return hit.tpl;
+  let h = 0;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973;
+  return FALLBACK_TPLS[h % FALLBACK_TPLS.length];
+}
+function templateForVideo(url){
+  const s = url.toLowerCase();
+  const hit = TEMPLATES.find(t => t.keys.some(k => s.includes(k)));
+  if (hit) return hit.tpl;
+  let h = 0;
+  for (const c of url) h = (h + c.charCodeAt(0)) % 997;
+  return VIDEO_TPLS[h % VIDEO_TPLS.length];
+}
+/* Otthon szokott lenni — szimulált kamra a "ma ne vásároljunk" módhoz */
+const PANTRY = ['tojás','tej','fokhagyma','vöröshagyma','rizs','tészta','olívaolaj','só','bors'];
+function pantryMissing(r){
+  const v = r.ours || r.original;
+  return v.ingredients.filter(i => {
+    const n = i.n.toLowerCase();
+    return !PANTRY.some(p => n.includes(p));
+  }).length;
+}
+function scaleIngs(ings, base, target){
+  const f = target / (base || target);
+  return ings.map(i => ({...i, q: (i.q == null || typeof i.q === 'string') ? i.q : i.q * f}));
+}
+const KCAL_TABLE = [
+  {keys:['liszt','búzaliszt','finomliszt'], kcal:364},
+  {keys:['cukor','porcukor','kristálycukor','vaníliás cukor'], kcal:387},
+  {keys:['vaj'], kcal:717},{keys:['margarin'], kcal:720},{keys:['olaj','olívaolaj'], kcal:884},
+  {keys:['tészta','spagetti','penne','csuszatészta'], kcal:360},{keys:['rizs','rizottórizs'], kcal:360},
+  {keys:['krumpli','burgonya'], kcal:77},{keys:['csirkemell','csirkemellfilé','csirke'], kcal:165},
+  {keys:['darált hús','sertéshús','kolbász','bacon','szalonna'], kcal:300},
+  {keys:['tojás'], kcalEach:70, eachG:55, kcal:143},{keys:['tejföl'], kcal:200},{keys:['tejszín','főzőtejszín'], kcal:190},
+  {keys:['tej'], kcal:60},{keys:['sajt','parmezán','mozzarella','feta'], kcal:350},{keys:['túró','juhtúró'], kcal:160},
+  {keys:['paradicsom'], kcal:18},{keys:['vöröshagyma','hagyma'], kcal:40},{keys:['fokhagyma'], kcal:149},
+  {keys:['paprika'], kcal:31},{keys:['gomba','csiperke'], kcal:22},{keys:['bab','csicseriborsó','lencse'], kcal:120},
+];
+function nutritionLabel(n){
+  if (!n || !n.kcalPerServing) return 'kalória nincs kiszámolva';
+  return (n.source === 'manual' ? '' : 'kb. ') + n.kcalPerServing + ' kcal/adag';
+}
+function kcalEntry(name){
+  const n = String(name || '').toLowerCase();
+  return KCAL_TABLE.find(e => e.keys.some(k => n.includes(k)));
+}
+function qNumber(q){
+  if (q == null) return null;
+  if (typeof q === 'number') return q;
+  const s = String(q).replace(',', '.');
+  const range = s.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/);
+  if (range) return (parseFloat(range[1]) + parseFloat(range[2])) / 2;
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : null;
+}
+function gramsFor(ing, entry){
+  const q = qNumber(ing.q);
+  if (q == null) return null;
+  const u = String(ing.u || '').toLowerCase();
+  if (u === 'kg') return q * 1000;
+  if (u === 'dkg') return q * 10;
+  if (u === 'g') return q;
+  if (u === 'l') return q * 1000;
+  if (u === 'dl') return q * 100;
+  if (u === 'ml') return q;
+  if (u === 'ek' || u === 'evőkanál' || u === 'tbsp') return q * (/olaj|vaj/i.test(ing.n) ? 14 : 15);
+  if (u === 'tk' || u === 'teáskanál' || u === 'tsp') return q * 5;
+  if (u === 'gerezd') return q * 5;
+  if (u === 'db' && entry?.eachG) return q * entry.eachG;
+  return null;
+}
+function estimateNutrition(ingredients, servings){
+  let total = 0, known = 0, missing = 0, unknown = 0;
+  (ingredients || []).forEach(ing => {
+    const entry = kcalEntry(ing.n);
+    if (!entry){ unknown++; return; }
+    const q = qNumber(ing.q);
+    if (q == null){ missing++; return; }
+    if (entry.kcalEach && String(ing.u || '').toLowerCase() === 'db'){
+      total += q * entry.kcalEach; known++; return;
+    }
+    const g = gramsFor(ing, entry);
+    if (g == null){ missing++; return; }
+    total += g * entry.kcal / 100;
+    known++;
+  });
+  if (!known || total < 80 || known < Math.max(2, Math.ceil((ingredients || []).length * 0.25)))
+    return {kcalTotal:null, kcalPerServing:null, source:'estimated', confidence:'alacsony', warnings:['nem számolható megbízhatóan — kézzel megadható']};
+  const s = parseInt(servings) || 1;
+  const warnings = [];
+  if (unknown) warnings.push(unknown + ' alapanyaghoz nincs kalóriaadat');
+  if (missing) warnings.push(missing + ' hozzávalónál hiányzik a mennyiség');
+  return {
+    kcalTotal: Math.round(total),
+    kcalPerServing: Math.round(total / s),
+    source:'estimated',
+    confidence: known >= 4 && !unknown && !missing ? 'magas' : known >= 3 ? 'közepes' : 'alacsony',
+    warnings,
+  };
+}
+function normalizeNutrition(n, ingredients, servings){
+  const est = estimateNutrition(ingredients, servings);
+  if (!n || (!n.kcalPerServing && !n.kcalTotal)) return est;
+  const per = parseInt(n.kcalPerServing) || (n.kcalTotal && servings ? Math.round(n.kcalTotal / servings) : null);
+  return {
+    kcalTotal: parseInt(n.kcalTotal) || (per && servings ? per * servings : null),
+    kcalPerServing: per,
+    source: n.source || 'estimated',
+    confidence: n.confidence || 'közepes',
+    warnings: n.warnings || [],
+  };
+}
+function withNutritionVersion(v){
+  if (!v) return v;
+  if (v.nutrition?.kcalPerServing && !(v.nutrition.source === 'estimated' && v.nutrition.kcalTotal < 80)) return v;
+  return {...v, nutrition: estimateNutrition(v.ingredients || [], v.servings || 1)};
+}
+function withNutritionRecipe(r){
+  return {
+    ...r,
+    original: withNutritionVersion(r.original),
+    ours: withNutritionVersion(r.ours),
+  };
+}
+let _id = 100;
+const nid = () => ++_id;
+
+/* ---------------- Példa receptek ---------------- */
+
+const SEED = [
+  {
+    id:1, title:'Lecsó füstölt kolbásszal', emoji:'🌶', bg:'#F3DCCF',
+    source:{type:'kézzel', label:'Anyu receptje'},
+    status:'kedvenc',
+    original:{
+      servings:4, time:40,
+      ingredients:[
+        {q:1,u:'kg',n:'lecsópaprika'},{q:0.5,u:'kg',n:'paradicsom'},{q:2,u:'db',n:'vöröshagyma'},
+        {q:20,u:'dkg',n:'füstölt kolbász'},{q:2,u:'ek',n:'olaj'},{q:1,u:'tk',n:'pirospaprika'},
+        {q:1,u:'tk',n:'só'},
+      ],
+      steps:[
+        'A hagymát félkarikára vágjuk, és az olajon üvegesre pirítjuk.',
+        'Hozzáadjuk a felkarikázott kolbászt, és pár percig együtt pirítjuk.',
+        'Lehúzzuk a tűzről, megszórjuk pirospaprikával, majd rádobjuk a felcsíkozott paprikát.',
+        'Sózzuk, fedő alatt 10 percig pároljuk, majd hozzáadjuk a paradicsomot.',
+        'Fedő nélkül összeforraljuk, amíg a lé kissé besűrűsödik.',
+      ],
+    },
+    ours:{
+      servings:4, time:40,
+      ingredients:[
+        {q:1,u:'kg',n:'lecsópaprika'},{q:0.5,u:'kg',n:'paradicsom'},{q:2,u:'db',n:'vöröshagyma'},
+        {q:20,u:'dkg',n:'füstölt kolbász'},{q:1,u:'ek',n:'olaj'},{q:1,u:'tk',n:'pirospaprika'},
+        {q:0.5,u:'tk',n:'só'},
+      ],
+      steps:[
+        'A hagymát félkarikára vágjuk, és az olajon üvegesre pirítjuk.',
+        'Hozzáadjuk a felkarikázott kolbászt, és pár percig együtt pirítjuk.',
+        'Lehúzzuk a tűzről, megszórjuk pirospaprikával, majd rádobjuk a felcsíkozott paprikát.',
+        'Csak fél teáskanál sót — a kolbász elég sós!',
+        'Fedő alatt 10 perc, aztán paradicsom, és fedő nélkül összeforraljuk.',
+      ],
+    },
+    tags:['egyserpenyős','olcsó'],
+    notes:'A mi verziónk: fele só, fele olaj. Bogyiszlói paprikával az igazi.',
+    nextTime:'Több kolbász legközelebb!',
+    ratings:[{again:true, hassle:2, note:'Több kolbász legközelebb!', date:'2026-06-14'}],
+  },
+  {
+    id:2, title:'Citromos-tejszínes csirke', emoji:'🍗', bg:'#F4E8CB',
+    source:{type:'link', url:'https://streetkitchen.hu/citromos-tejszines-csirke', label:'streetkitchen.hu'},
+    status:'foztuk',
+    original:{
+      servings:2, time:35,
+      ingredients:[
+        {q:2,u:'db',n:'csirkemellfilé'},{q:2,u:'dl',n:'főzőtejszín'},{q:1,u:'db',n:'citrom (leve + héja)'},
+        {q:2,u:'gerezd',n:'fokhagyma'},{q:1,u:'ek',n:'vaj'},{q:1,u:'csokor',n:'petrezselyem'},
+        {q:1,u:'tk',n:'só'},{q:0.5,u:'tk',n:'bors'},
+      ],
+      steps:[
+        'A csirkemellet sózzuk, borsozzuk, majd a vajon oldalanként 4-5 perc alatt megsütjük.',
+        'Kivesszük a húst, a visszamaradt vajon megfuttatjuk a zúzott fokhagymát.',
+        'Felöntjük tejszínnel, hozzáadjuk a citrom levét és reszelt héját.',
+        'Visszatesszük a csirkét, 8-10 percig együtt rotyogtatjuk.',
+        'Petrezselyemmel megszórva tálaljuk.',
+      ],
+    },
+    ours:{
+      servings:2, time:35,
+      ingredients:[
+        {q:2,u:'db',n:'csirkemellfilé'},{q:2,u:'dl',n:'főzőtejszín'},{q:0.5,u:'db',n:'citrom (leve + héja)'},
+        {q:3,u:'gerezd',n:'fokhagyma'},{q:1,u:'ek',n:'vaj'},{q:1,u:'csokor',n:'petrezselyem'},
+        {q:1,u:'tk',n:'só'},{q:0.5,u:'tk',n:'bors'},
+      ],
+      steps:[
+        'A csirkemellet sózzuk, borsozzuk, majd a vajon oldalanként 4-5 perc alatt megsütjük.',
+        'Kivesszük a húst, a visszamaradt vajon megfuttatjuk a zúzott fokhagymát (3 gerezd — jobb úgy).',
+        'Felöntjük tejszínnel, de csak FÉL citrom leve kell, egész citrommal túl savanyú.',
+        'Visszatesszük a csirkét, 8-10 percig együtt rotyogtatjuk.',
+        'Petrezselyemmel megszórva, rizzsel tálaljuk.',
+      ],
+    },
+    tags:['gyors','egyserpenyős'],
+    notes:'Fél citrom bőven elég. Rizzsel a legjobb.',
+    ratings:[{again:true, hassle:1, note:'Gyors hétköznapi kaja, bevált.', date:'2026-06-28'}],
+  },
+  {
+    id:3, title:'Túrós csusza ropogós baconnel', emoji:'🥓', bg:'#EDE7DA',
+    source:{type:'link', url:'https://www.nosalty.hu/recept/turos-csusza', label:'nosalty.hu'},
+    status:'kiprobalando',
+    original:{
+      servings:4, time:30,
+      ingredients:[
+        {q:40,u:'dkg',n:'csuszatészta'},{q:25,u:'dkg',n:'túró'},{q:2,u:'dl',n:'tejföl'},
+        {q:15,u:'dkg',n:'bacon'},{q:1,u:'tk',n:'só'},
+      ],
+      steps:[
+        'A tésztát sós vízben kifőzzük, leszűrjük.',
+        'A bacont apró kockákra vágjuk, és serpenyőben ropogósra pirítjuk.',
+        'A tésztát összeforgatjuk a bacon zsírjával, majd a túróval és a tejföl felével.',
+        'Tálaláskor tejföllel és a ropogós baconnel megszórjuk.',
+      ],
+    },
+    ours:null,
+    tags:['gyors','comfort'],
+    notes:'',
+    ratings:[],
+  },
+  {
+    id:4, title:'Krémes gombás rizottó', emoji:'🍄', bg:'#E4E9DB',
+    source:{type:'kézzel', label:'kézzel felvéve'},
+    status:'mentve',
+    original:{
+      servings:2, time:45,
+      ingredients:[
+        {q:20,u:'dkg',n:'rizottórizs (arborio)'},{q:30,u:'dkg',n:'barna csiperke'},{q:1,u:'db',n:'vöröshagyma'},
+        {q:1,u:'dl',n:'száraz fehérbor'},{q:8,u:'dl',n:'zöldségalaplé'},{q:5,u:'dkg',n:'parmezán'},
+        {q:3,u:'dkg',n:'vaj'},{q:1,u:'ek',n:'olívaolaj'},
+      ],
+      steps:[
+        'A gombát felszeleteljük, és az olívaolajon aranybarnára pirítjuk, félretesszük.',
+        'A finomra vágott hagymát a vajon üvegesre dinszteljük, hozzáadjuk a rizst, 2 percig pirítjuk.',
+        'Felöntjük a borral, elforraljuk, majd merőkanalanként adagoljuk a meleg alaplevet, folyton kevergetve.',
+        'Kb. 18 perc után, amikor a rizs al dente, belekeverjük a gombát és a parmezánt.',
+        'Fedő alatt 2 percig pihentetjük, frissen őrölt borssal tálaljuk.',
+      ],
+    },
+    ours:null,
+    tags:['comfort'],
+    notes:'',
+    ratings:[],
+  },
+  {
+    id:5, title:'Sütőtökös-kókuszos curry', emoji:'🎃', bg:'#EFDEE4',
+    source:{type:'link', url:'https://www.bbcgoodfood.com/recipes/pumpkin-curry', label:'bbcgoodfood.com'},
+    status:'nemjottbe',
+    original:{
+      servings:4, time:50,
+      ingredients:[
+        {q:1,u:'kg',n:'sütőtök'},{q:1,u:'konzerv',n:'kókusztej'},{q:2,u:'ek',n:'currypaszta'},
+        {q:1,u:'db',n:'vöröshagyma'},{q:2,u:'gerezd',n:'fokhagyma'},{q:1,u:'db',n:'lime'},
+      ],
+      steps:[
+        'A sütőtököt felkockázzuk, a hagymát és fokhagymát aprítjuk.',
+        'A hagymát megdinszteljük, hozzáadjuk a currypasztát és a fokhagymát.',
+        'Beledobjuk a tököt, felöntjük a kókusztejjel, és puhára főzzük (kb. 25 perc).',
+        'Lime levével ízesítjük, rizzsel tálaljuk.',
+      ],
+    },
+    ours:null,
+    tags:['egyserpenyős','maradékbarát'],
+    notes:'',
+    ratings:[{again:false, hassle:3, note:'Túl édes lett, nem a mi ízlésünk.', date:'2026-05-20'}],
+  },
+];
+
+/* ---------------- Kis komponensek ---------------- */
+
+function Badge({status}){
+  const s = STATUSES[status];
+  return <span className="badge" style={{background:s.bg, color:s.fg}}>{s.label}</span>;
+}
+
+/* Emoji-thumbnail biztos fallbackkel: ha van valódi kép, azt mutatjuk;
+   ha a kép nem tölt be (hotlink-tiltás), marad az emoji; ha az emoji nem
+   renderelődik, monogram jön */
+function Thumb({emoji, bg, title, image, className, onClick, children}){
+  const ok = emojiRenders(emoji);
+  const [imgOk, setImgOk] = useState(true);
+  return (
+    <div className={className} style={{background:bg}} onClick={onClick}>
+      {ok ? emoji : <span className="monogram">{(title || '?').charAt(0).toUpperCase()}</span>}
+      {image && imgOk && <img className="thumbimg" src={image} alt="" onError={()=>setImgOk(false)}/>}
+      {children}
+    </div>
+  );
+}
+
+function IngList({ings, cook}){
+  return (
+    <ul className="inglist">
+      {ings.map((i,k)=>(
+        <li key={k}>
+          <span className="q">{[fmtQ(i.q), i.u].filter(Boolean).join(' ') || '•'}</span>
+          <span>{i.n}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ---------------- Recept-részletes nézet ---------------- */
+
+function Detail({recipe, onBack, onUpdate, onDelete, onCook, inPool, onTogglePool}){
+  const [tab, setTab] = useState('ours'); // ours | original
+  const [editing, setEditing] = useState(false);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const v = tab === 'ours' ? (recipe.ours || recipe.original) : recipe.original;
+  const hasOurs = !!recipe.ours;
+  const latestRating = recipe.ratings[recipe.ratings.length - 1] || null;
+  const latestChangeNote = latestRating?.changeNote || '';
+  const latestCookNote = latestRating?.cookNote || '';
+  const nextTimeText = [latestChangeNote, latestCookNote].filter(Boolean).join(' · ') || recipe.nextTime;
+
+  const [ef, setEf] = useState(null);
+  function startEdit(){
+    const base = recipe.ours || recipe.original;
+    setEf({
+      title: recipe.title, emoji: recipe.emoji,
+      servings: base.servings, time: base.time, temp: base.temp || '',
+      nutritionKcal: base.nutrition?.kcalPerServing || '',
+      ings: base.ingredients.map(ingLineToText).join('\n'),
+      steps: base.steps.join('\n'),
+      notes: recipe.notes || '',
+    });
+    setEditing(true); setTab('ours');
+  }
+  function saveEdit(){
+    const ingredients = ef.ings.split('\n').filter(l=>l.trim()).map(parseIngLine);
+    const servings = parseInt(ef.servings)||1;
+    const manualKcal = parseInt(ef.nutritionKcal);
+    onUpdate(r => ({...r,
+      title: ef.title.trim() || r.title,
+      emoji: ef.emoji,
+      notes: ef.notes,
+      ours: {
+        servings, time: parseInt(ef.time)||0,
+        temp: parseInt(ef.temp)||null,
+        ingredients,
+        steps: ef.steps.split('\n').filter(l=>l.trim()),
+        nutrition: manualKcal
+          ? {kcalTotal: manualKcal * servings, kcalPerServing: manualKcal, source:'manual', confidence:'magas', warnings:[]}
+          : estimateNutrition(ingredients, servings),
+      },
+    }));
+    setEditing(false);
+  }
+  // az aktuális emoji akkor is választható maradjon, ha nincs az alaplistában
+  const emojiOpts = ef && !EMOJIS.includes(ef.emoji) ? [ef.emoji, ...EMOJIS] : EMOJIS;
+
+  return (
+    <div>
+      <button className="back" onClick={onBack}>← Vissza a könyvhöz</button>
+      <div className="hero">
+        <Thumb className="thumb" emoji={recipe.emoji} bg={recipe.bg} title={recipe.title} image={recipe.image}>
+          {recipe.source.type==='video' && <span className="vidtag">▶ videóból</span>}
+        </Thumb>
+        <div className="pad">
+          <h2>{recipe.title}</h2>
+          <div className="meta">
+            <span>⏱ {v.time} perc</span>
+            <span>🍽 {v.servings} adag</span>
+            {v.temp ? <span>🌡 {v.temp} °C</span> : null}
+            {v.nutrition?.kcalPerServing ? <span>🔥 {nutritionLabel(v.nutrition)}</span> : null}
+            {recipe.source.url
+              ? <a href={recipe.source.url} target="_blank" rel="noreferrer">{srcIcon(recipe.source)} {srcLabel(recipe.source)}</a>
+              : <span>✍️ {recipe.source.label}</span>}
+          </div>
+          <div className="statusrow">
+            {STATUS_KEYS.map(k=>(
+              <button key={k}
+                style={recipe.status===k ? {background:STATUSES[k].bg, color:STATUSES[k].fg, borderColor:STATUSES[k].fg, fontWeight:600} : {}}
+                onClick={()=>onUpdate(r=>({...r, status:k}))}>
+                {STATUSES[k].label}
+              </button>
+            ))}
+          </div>
+          <div className="btnrow" style={{marginBottom:0}}>
+            <button className="btn primary" onClick={onCook}>🍳 Főzés</button>
+            <button className="btn sage" onClick={onTogglePool}>{inPool ? '✓ A heti poolban' : '+ Heti pool'}</button>
+            {!editing && <button className="btn" onClick={startEdit}>✏️ Mi verziónk szerkesztése</button>}
+          </div>
+        </div>
+      </div>
+
+      <div className="versiontabs">
+        <button className={tab==='ours'?'on':''} onClick={()=>setTab('ours')}>Mi verziónk {!hasOurs && !editing ? '·' : '★'}</button>
+        <button className={tab==='original'?'on':''} onClick={()=>{setTab('original'); setEditing(false);}}>Forrásverzió</button>
+      </div>
+
+      {tab==='ours' && hasOurs && !editing && (
+        <div className="verscap">✳ Ez már a mi verziónk — itt tértünk el a forrástól.</div>
+      )}
+      {tab==='ours' && nextTimeText && !recipe.nextTimeDone && !editing && (
+        <div className="nexttime">
+          <div className="nt-label">🔖 Legközelebb erre figyeljünk</div>
+          {latestChangeNote && <div className="nt-note"><b>Vacsora után:</b> „{latestChangeNote}”</div>}
+          {latestCookNote && <div className="nt-note"><b>Főzés közben:</b> „{latestCookNote}”</div>}
+          {!latestChangeNote && !latestCookNote && <div className="nt-note">„{nextTimeText}”</div>}
+          {nextSignals(nextTimeText).length > 0 && (
+            <div className="nt-chips">
+              {nextSignals(nextTimeText).map(s => <span className="ntchip" key={s}>→ {s}</span>)}
+            </div>
+          )}
+          <button className="ntdone" onClick={()=>onUpdate(r=>({...r, nextTimeDone:true}))}>
+            ✓ Beépítettük — mehet a helyére
+          </button>
+        </div>
+      )}
+      {tab==='ours' && !hasOurs && !editing && (
+        <div className="importnote">
+          Még nincs saját verziónk — most az eredetit látod. Ha főzés közben változtatnál valamit
+          (kevesebb só, más hőfok…), nyomd meg a <b>szerkesztést</b>, és mentsd el a mi verziónkat.
+        </div>
+      )}
+      {tab==='original' && hasOurs && (
+        <div className="importnote">Ez az importált eredeti — csak olvasható. Az elsődleges a <b>mi verziónk</b>.</div>
+      )}
+      {tab==='original' && recipe.importInfo && (
+        <div className="importinfo">
+          <div className="qt">Hogyan érkezett ez a recept?</div>
+          <div className="ii-row">
+            <span>{IMPORT_PATH_LABELS[recipe.importInfo.path] || recipe.importInfo.path}</span>
+            {recipe.importInfo.confidence && (
+              <span className={'confchip ' + recipe.importInfo.confidence}>megbízhatóság: {recipe.importInfo.confidence}</span>
+            )}
+            <span className="ii-date">importálva: {recipe.importInfo.date}</span>
+          </div>
+          {recipe.importInfo.adapter && (
+            <div className="ii-row"><span>🔧 site-adapter segített: {recipe.importInfo.adapter}</span></div>
+          )}
+          {recipe.importInfo.url && (
+            <div className="ii-row">
+              <a href={recipe.importInfo.url} target="_blank" rel="noreferrer" className="ii-url">{recipe.importInfo.url}</a>
+            </div>
+          )}
+          {(recipe.importInfo.warnings || []).length > 0 && (
+            <div className="flagchips" style={{margin:'8px 0 0'}}>
+              {(recipe.importInfo.warnings || []).map(f => <span className="flag" key={f}>≈ {f}</span>)}
+            </div>
+          )}
+        </div>
+      )}
+      {tab==='original' && !recipe.importInfo && recipe.flags && recipe.flags.length > 0 && (
+        <div className="flagchips">
+          {recipe.flags.map(f => <span className="flag" key={f}>≈ {f}</span>)}
+        </div>
+      )}
+
+      {editing ? (
+        <div className="panel">
+          <div className="field"><label>Cím</label>
+            <input value={ef.title} onChange={e=>setEf({...ef, title:e.target.value})}/></div>
+          <div className="field"><label>Kép</label>
+            <div className="emojirow">
+              {emojiOpts.map(e=>(
+                <button key={e} className={ef.emoji===e?'on':''} onClick={()=>setEf({...ef, emoji:e})}>{e}</button>
+              ))}
+            </div>
+          </div>
+          <div className="fieldrow">
+            <div className="field"><label>Adag</label>
+              <input type="number" value={ef.servings} onChange={e=>setEf({...ef, servings:e.target.value})}/></div>
+            <div className="field"><label>Idő (perc)</label>
+              <input type="number" value={ef.time} onChange={e=>setEf({...ef, time:e.target.value})}/></div>
+            <div className="field"><label>Hőfok (°C)</label>
+              <input type="number" value={ef.temp} placeholder="—" onChange={e=>setEf({...ef, temp:e.target.value})}/></div>
+            <div className="field"><label>Kalória / adag</label>
+              <input type="number" value={ef.nutritionKcal} placeholder="becsüljük" onChange={e=>setEf({...ef, nutritionKcal:e.target.value})}/></div>
+          </div>
+          <div className="field"><label>Hozzávalók (soronként egy)</label>
+            <textarea rows="7" value={ef.ings} onChange={e=>setEf({...ef, ings:e.target.value})}/></div>
+          <div className="field"><label>Lépések (soronként egy)</label>
+            <textarea rows="7" value={ef.steps} onChange={e=>setEf({...ef, steps:e.target.value})}/></div>
+          <div className="field"><label>Saját jegyzet</label>
+            <textarea rows="2" value={ef.notes} onChange={e=>setEf({...ef, notes:e.target.value})}
+              placeholder="pl. 170 fok elég 180 helyett…"/></div>
+          <div className="btnrow" style={{margin:0}}>
+            <button className="btn primary" onClick={saveEdit}>Mentés mint „mi verziónk”</button>
+            <button className="btn ghost" onClick={()=>setEditing(false)}>Mégse</button>
+          </div>
+        </div>
+      ) : (
+        <div>
+          <div className="section">
+            <h4>Hozzávalók · {v.servings} adag</h4>
+            {v.nutrition?.kcalPerServing && (
+              <div className="nutribox">
+                <div className="nutritop">
+                  <span className="nutrikcal">🔥 {nutritionLabel(v.nutrition)}</span>
+                  <span className="nutrisrc">
+                    {v.nutrition.source === 'schema' ? 'forrásból'
+                      : v.nutrition.source === 'manual' ? 'kézzel megadva'
+                      : 'becsült, nem diet tracking'} · {v.nutrition.confidence || 'közepes'}
+                  </span>
+                </div>
+                {v.nutrition.warnings?.length > 0 && (
+                  <div className="flagchips" style={{margin:'8px 0 0'}}>
+                    {v.nutrition.warnings.map(w => <span className="flag" key={w}>≈ {w}</span>)}
+                  </div>
+                )}
+              </div>
+            )}
+            <IngList ings={v.ingredients}/>
+          </div>
+          <div className="section">
+            <h4>Elkészítés</h4>
+            <ol className="steps">{v.steps.map((s,i)=><li key={i}>{s}</li>)}</ol>
+          </div>
+          {recipe.notes && tab==='ours' && (
+            <div className="section">
+              <h4>Saját jegyzetek</h4>
+              <div className="notebox">{recipe.notes}</div>
+            </div>
+          )}
+          {recipe.ratings.length > 0 && (
+            <div className="section">
+              <h4>Főzési napló · {recipe.ratings.length}× főztük</h4>
+              <div className="timeline">
+                {[...recipe.ratings].reverse().map((r,i)=>(
+                  <div className={'tl-entry'+(r.again ? '' : ' no')} key={i}>
+                    <div className="tl-date">{r.date}{i===0 && <span className="tl-latest">legutóbb</span>}</div>
+                    <div className="tl-main">{r.again ? '💚 Újra főznénk' : '🚫 Nem főznénk újra'}{r.hassle ? <span> · macera {'●'.repeat(r.hassle)}{'○'.repeat(5-r.hassle)}</span> : null}</div>
+                    <div className="tl-mood">{moodLine(r)}</div>
+                    {r.note && (
+                      <div className="tl-note">
+                        {i===0 && <span className="tl-nlabel">Ezt legközelebb ne felejtsük el</span>}
+                        {r.changeNote || r.cookNote ? (
+                          <span>
+                            {r.changeNote && <span><b>Vacsora után:</b> „{r.changeNote}”</span>}
+                            {r.changeNote && r.cookNote && <br/>}
+                            {r.cookNote && <span><b>Főzés közben:</b> „{r.cookNote}”</span>}
+                          </span>
+                        ) : (
+                          <span>„{r.note}”</span>
+                        )}
+                      </div>
+                    )}
+                    {r.photoUrl && <img className="tl-photo" src={r.photoUrl} alt="Főzési napló fotó"/>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {!editing && (
+        <div className="btnrow" style={{justifyContent:'center', marginTop:28}}>
+          {!confirmDel
+            ? <button className="btn small ghost" style={{color:'var(--danger)'}}
+                onClick={()=>setConfirmDel(true)}>🗑 Törlés a könyvből</button>
+            : <React.Fragment>
+                <span style={{alignSelf:'center', fontSize:13.5, color:'var(--danger)'}}>
+                  Biztos? A főzési napló is elvész vele.
+                </span>
+                <button className="btn small" style={{borderColor:'var(--danger)', color:'var(--danger)'}}
+                  onClick={onDelete}>Igen, törlöm</button>
+                <button className="btn small ghost" onClick={()=>setConfirmDel(false)}>Mégse</button>
+              </React.Fragment>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Főzés mód ---------------- */
+
+function CookMode({recipe, onClose, onFinish}){
+  const v = recipe.ours || recipe.original;
+  const [serv, setServ] = useState(v.servings || 2);
+  const [step, setStep] = useState(-1); // -1 = készülődés, 0..n-1 = lépések, n = értékelés
+  const [rate, setRate] = useState({again:null, hassle:0});
+  const [changeNote, setChangeNote] = useState('');
+  const [cookNote, setCookNote] = useState('');
+  const [showNote, setShowNote] = useState(false);
+  const [duo, setDuo] = useState(false);
+  const [timers, setTimers] = useState({});
+  const [prepDone, setPrepDone] = useState({});
+  const [confirmExit, setConfirmExit] = useState(false);
+  const [photo, setPhoto] = useState({file:null, preview:'', url:'', busy:false, error:''});
+  const n = v.steps.length;
+  const ings = scaleIngs(v.ingredients, v.servings, serv);
+  const prep = prepChecklist(v);
+  const assigns = v.steps.map(assignStep);
+  const rescaled = v.servings && serv !== v.servings;
+
+  // konyhában ne aludjon el a képernyő (ahol a böngésző tudja)
+  useEffect(()=>{
+    let lock = null;
+    if (navigator.wakeLock && navigator.wakeLock.request){
+      navigator.wakeLock.request('screen').then(l=>{ lock = l; }).catch(()=>{});
+    }
+    return ()=>{ if (lock) lock.release().catch(()=>{}); };
+  }, []);
+
+  const atRating = step === n;
+  const cur = step >= 0 && step < n ? v.steps[step] : '';
+  const isMeet = duo && step > 0 && step < n && assigns[step] === 'K' && assigns[step-1] !== 'K';
+  const tmatch = cur.match(/(\d+)(?:\s*[-–]\s*(\d+))?\s*perc/);
+  const cmatch = cur.match(/(\d{2,3})\s*fok/);
+  function goStep(next){
+    setStep(next);
+    setShowNote(false);
+  }
+  function tryClose(){
+    if (cookNote.trim() && !confirmExit){ setConfirmExit(true); return; }
+    onClose();
+  }
+  function fileToDataUrl(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+  async function pickPhoto(file){
+    if (!file) return;
+    const preview = await fileToDataUrl(file);
+    setPhoto({file, preview, url:'', busy:false, error:''});
+  }
+  async function ensurePhotoUrl(){
+    if (!photo.file) return '';
+    if (photo.url) return photo.url;
+    setPhoto(p => ({...p, busy:true, error:''}));
+    try{
+      const dataUrl = photo.preview || await fileToDataUrl(photo.file);
+      const res = await apiFetch('/api/upload-photo', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({dataUrl, name: photo.file.name}),
+      });
+      const j = await res.json().catch(()=>null);
+      if (!res.ok || !j?.ok) throw new Error(j?.message || 'Nem sikerült feltölteni a képet.');
+      setPhoto(p => ({...p, busy:false, url:j.url}));
+      return j.url;
+    }catch(e){
+      setPhoto(p => ({...p, busy:false, error:e.message || 'Nem sikerült feltölteni a képet.'}));
+      return '';
+    }
+  }
+
+  const noteBlock = (
+    <div className="cooknote">
+      {!showNote
+        ? <button className="cooknotebtn" onClick={()=>setShowNote(true)}>
+            📝 {cookNote.trim() ? 'Jegyzet szerkesztése ✓' : 'Jegyzet írása főzés közben'}
+          </button>
+        : <div>
+            <textarea rows="2" autoFocus value={cookNote} onChange={e=>setCookNote(e.target.value)}
+              placeholder="pl. több citrom kellett, 12 helyett 14 perc…"/>
+            <button className="cooknotebtn" style={{marginTop:7}} onClick={()=>setShowNote(false)}>Jegyzet elrejtése</button>
+          </div>}
+    </div>
+  );
+
+  return (
+    <div className="cook">
+      <div className="top">
+        <button className="close" onClick={tryClose}>✕ Kilépés</button>
+        <h3>{recipe.title}</h3>
+        <div className="servtoggle">
+          {[2,4,6].map(s=>(
+            <button key={s} className={serv===s?'on':''} onClick={()=>setServ(s)}>{s} fő</button>
+          ))}
+        </div>
+      </div>
+
+      {confirmExit && (
+        <div className="exitbar">
+          <span>📝 Van mentetlen főzés közbeni jegyzeted.</span>
+          <button className="btn small" onClick={()=>onClose(cookNote.trim())}>Jegyzet mentése + kilépés</button>
+          <button className="btn small ghost" onClick={()=>onClose()}>Kilépés mentés nélkül</button>
+          <button className="btn small ghost" onClick={()=>setConfirmExit(false)}>Vissza a főzéshez</button>
+        </div>
+      )}
+
+      <div className="mid">
+        {step === -1 && (
+          <div>
+            <div className="stepno">Készülődés · {serv} főre főzünk</div>
+            <button type="button" className={'togglerow'+(duo?' on':'')} aria-pressed={duo} onClick={()=>setDuo(!duo)}>
+              <span className="tg"/>👫 Ketten főzünk
+              <span className="tgstate">{duo ? '✓ osszuk szét' : 'ki'}</span>
+            </button>
+            {duo && (
+              <div className="hint" style={{margin:'-8px 0 14px'}}>
+                Ketten könnyebb: egyikünk aprít és előkészít, másikunk a szószt-köretet viszi — az összeállítás közös.
+              </div>
+            )}
+            {v.temp ? <div className="notebox" style={{marginBottom:16}}>🌡 Sütő előmelegítés: <b>{v.temp} °C</b></div> : null}
+            {v.nutrition?.kcalPerServing ? (
+              <div className="notebox" style={{marginBottom:16}}>
+                🔥 {nutritionLabel(v.nutrition)} <span style={{color:'var(--ink-soft)', fontStyle:'italic'}}>({v.nutrition.source === 'manual' ? 'kézi' : v.nutrition.source === 'schema' ? 'forrásból' : 'becslés'})</span>
+              </div>
+            ) : null}
+            <div className="section" style={{marginBottom:18}}>
+              <h4>Készítsd ki előre</h4>
+              <ul className="preplist">
+                {prep.map((p,i)=>(
+                  <li key={i} className={prepDone[i]?'on':''} onClick={()=>setPrepDone({...prepDone,[i]:!prepDone[i]})}>
+                    <span className="pv">{prepDone[i]?'✓':''}</span>{p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="section" style={{marginBottom:0}}>
+              <h4>Hozzávalók · {serv} főre</h4>
+              {rescaled && (
+                <div className="hint" style={{marginBottom:6}}>
+                  A mennyiségeket {serv} főre számoltuk át — a lépések szövege az eredeti {v.servings} adagra íródott.
+                </div>
+              )}
+              <ul className="inglist">
+                {ings.map((i,k)=>(
+                  <li key={k}>
+                    <span className="q">{[fmtQ(i.q), i.u].filter(Boolean).join(' ') || '•'}</span>
+                    <span>{i.n}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+        {step >= 0 && step < n && (
+          <div>
+            <div className="stepno">{step+1}. lépés / {n}{rescaled ? ' · ' + serv + ' főre főzünk' : ''}</div>
+            {duo && <div><span className={'duotag '+DUO_LABELS[assigns[step]].c}>{DUO_LABELS[assigns[step]].t}</span></div>}
+            {isMeet && <div className="meetbox">{meetText(cur, step === n-1)}</div>}
+            <div className="steptext">{renderStepText(cur)}</div>
+            {(tmatch || cmatch) && (
+              <div className="cookchips">
+                {tmatch && (
+                  <button className={'chip time'+(timers[step]?' set':'')}
+                    onClick={()=>setTimers({...timers, [step]:!timers[step]})}>
+                    ⏱ {tmatch[2] || tmatch[1]} perc {timers[step] ? '— időzítő megy ✓' : '· időzítő'}
+                  </button>
+                )}
+                {cmatch && <span className="chip temp">🌡 {cmatch[1]} °C</span>}
+              </div>
+            )}
+            {noteBlock}
+          </div>
+        )}
+        {atRating && (
+          <div>
+            <div className="stepno">Kész! 🎉 Gyors értékelés</div>
+            <div className="ratelabel">Újra főznénk?</div>
+            <div className="ratebig">
+              <button className={'yes'+(rate.again===true?' on':'')} onClick={()=>setRate({...rate, again:true})}>Igen 💚</button>
+              <button className={'no'+(rate.again===false?' on':'')} onClick={()=>setRate({...rate, again:false})}>Nem</button>
+            </div>
+            <div className="ratelabel">Mennyire macerás? <span style={{fontSize:13, fontWeight:400, color:'var(--ink-soft)'}}>(kihagyható)</span></div>
+            <div className="scale5">
+              {[1,2,3,4,5].map(x=>(
+                <button key={x} className={rate.hassle===x?'on':''}
+                  onClick={()=>setRate({...rate, hassle: rate.hassle===x ? 0 : x})}>{x}</button>
+              ))}
+            </div>
+            {cookNote.trim() && (
+              <div className="notebox" style={{marginBottom:16}}>
+                📝 Főzés közben írtad: „{cookNote.trim()}” — ez is bekerül a naplóba.
+              </div>
+            )}
+            <div className="ratelabel">Mit változtatnánk?</div>
+            <textarea rows="2" placeholder="pl. kevesebb só, 170 fok elég…"
+              value={changeNote} onChange={e=>setChangeNote(e.target.value)}/>
+            <div className="ratelabel" style={{marginTop:14}}>Fotó a főzési naplóba</div>
+            <div className="photopick">
+              {photo.preview && <img className="photo-preview" src={photo.preview} alt="Kiválasztott ételfotó"/>}
+              <label className="btn small ghost" style={{cursor:'pointer'}}>
+                📷 Kép kiválasztása
+                <input type="file" accept="image/*" style={{display:'none'}}
+                  onChange={e=>pickPhoto(e.target.files && e.target.files[0])}/>
+              </label>
+              {photo.preview && <button className="btn small ghost" onClick={()=>setPhoto({file:null, preview:'', url:'', busy:false, error:''})}>Kép törlése</button>}
+              {photo.busy && <span className="hint">kép mentése…</span>}
+              {photo.error && <span className="hint" style={{color:'var(--danger)'}}>{photo.error}</span>}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="progress">
+        {Array.from({length:n+2}).map((_,i)=><span key={i} className={i<=step+1?'on':''}/>)}
+      </div>
+      <div className="nav">
+        <button className="btn" disabled={step===-1} onClick={()=>goStep(step-1)}>← Előző</button>
+        {atRating
+          ? <button className="btn primary" disabled={rate.again===null}
+              onClick={async ()=>{
+                const change = changeNote.trim();
+                const during = cookNote.trim();
+                const note = [change, during].filter(Boolean).join(' · ');
+                const photoUrl = await ensurePhotoUrl();
+                onFinish({...rate, note, changeNote:change, cookNote:during, photoUrl, date:new Date().toISOString().slice(0,10)});
+              }}>Mentés a naplóba</button>
+          : <button className="btn primary" onClick={()=>goStep(step+1)}>
+              {step===-1 ? 'Kezdjünk főzni →' : step===n-1 ? 'Kész vagyunk!' : 'Következő →'}
+            </button>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Mentés-flow ---------------- */
+
+const emptyDraft = () => ({
+  title:'', emoji:'🍲', bg:THUMB_BGS[Math.floor(Math.random()*THUMB_BGS.length)],
+  sourceType:'kézzel', sourceUrl:'', sourceLabel:'kézzel felvéve',
+  servings:2, time:30, temp:'', ings:'', steps:'', notes:'', status:'kiprobalando',
+  flags:[], tags:[], toPool:false, importSnapshot:null,
+  image:null, importMeta:null, nutrition:null, nutritionKcal:'',
+});
+function draftToVersion(d){
+  const ingredients = d.ings.split('\n').filter(l=>l.trim()).map(parseIngLine);
+  const servings = parseInt(d.servings)||2;
+  const manualKcal = parseInt(d.nutritionKcal);
+  const nutrition = manualKcal
+    ? {kcalTotal: manualKcal * servings, kcalPerServing: manualKcal, source:'manual', confidence:'magas', warnings:[]}
+    : normalizeNutrition(d.nutrition, ingredients, servings);
+  return {
+    servings, time: parseInt(d.time)||0,
+    temp: parseInt(d.temp)||null,
+    ingredients,
+    steps: d.steps.split('\n').filter(l=>l.trim()),
+    nutrition,
+  };
+}
+function deriveTags(version, baseTags){
+  const t = new Set(baseTags || []);
+  if ((version.time || 99) <= 25) t.add('gyors');
+  if (version.temp) t.add('sütős');
+  return [...t].slice(0, 3);
+}
+
+function AddFlow({onCancel, onSave, recipes}){
+  const [mode, setMode] = useState(null);     // null | link | text | manual
+  const [stage, setStage] = useState('pick'); // pick | input | review
+  const [draft, setDraft] = useState(emptyDraft());
+  const [url, setUrl] = useState('');
+  const [pasted, setPasted] = useState('');
+  const [importing, setImporting] = useState(false);
+
+  function goReview(d){ setDraft(d); setStage('review'); }
+
+  function textFlags(p, isVideo){
+    const flags = [];
+    if (p.captionish) flags.push('captionből olvasva');
+    else if (!isVideo) flags.push(...TEXT_FLAGS);
+    const qtyMissing = p.ings.length > 0 && p.ings.filter(i=>i.q==null).length >= Math.ceil(p.ings.length/2);
+    if (p.approx || qtyMissing) flags.push('mennyiség becsült');
+    if (isVideo && !p.temp) flags.push('hőfok nem hangzott el');
+    if (p.captionish || isVideo) flags.push('ellenőrizd főzés előtt');
+    return flags;
+  }
+  async function importLink(){
+    const isVideo = VIDEO_RE.test(url);
+    const slugTitle = slugToTitle(url);
+
+    /* Videólink: nem oldalbeolvasás — caption a forrás, anélkül videós sablon */
+    if (isVideo){
+      const tpl = templateForVideo(url);
+      let d = {...emptyDraft(),
+        sourceType:'video', sourceUrl:url, sourceLabel:hostOf(url),
+        emoji: tpl.emoji, bg: tpl.bg, tags: tpl.tags,
+        title: slugTitle || tpl.title,
+        servings: tpl.servings, time: tpl.time, temp: '',
+        ings: tpl.ings.map(ingLineToText).join('\n'),
+        steps: tpl.steps.join('\n'),
+        flags: VIDEO_FLAGS,
+        importMeta: {type:'template-fallback', conf:'alacsony'},
+      };
+      d.nutrition = estimateNutrition(tpl.ings, d.servings);
+      if (pasted.trim()){
+        const p = parseRecipeText(pasted);
+        d = {...d,
+          title: p.title || slugTitle || tpl.title,
+          servings: p.servings || d.servings, time: p.time || d.time,
+          temp: p.temp || d.temp,
+          ings: p.ings.length >= 2 ? p.ings.map(ingLineToText).join('\n') : d.ings,
+          steps: p.steps.length ? p.steps.join('\n') : d.steps,
+          flags: textFlags(p, true),
+          importMeta: {type:'text-parser', conf: (p.ings.length >= 2 && p.steps.length) ? 'közepes' : 'alacsony'},
+        };
+        d.nutrition = estimateNutrition(p.ings.length >= 2 ? p.ings : tpl.ings, d.servings);
+      }
+      d.importSnapshot = draftToVersion(d);
+      goReview(d);
+      return;
+    }
+
+    /* Sima weboldal: valódi beolvasás a backendről */
+    setImporting(true);
+    let server = null, fetchErr = null;
+    try{
+      const res = await apiFetch('/api/import-recipe', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({url}),
+      });
+      const j = await res.json().catch(()=>null);
+      if (res.ok && j && j.ok) server = j;
+      else fetchErr = (j && j.message) || ('HTTP ' + res.status);
+    }catch(e){ fetchErr = 'nem fut a helyi szerver'; }
+    setImporting(false);
+
+    const tpl = matchTemplate(url);
+    let d = {...emptyDraft(),
+      sourceType:'link', sourceUrl:url, sourceLabel:hostOf(url),
+      emoji: tpl.emoji, bg: tpl.bg, tags: tpl.tags,
+      title: slugTitle || tpl.title,
+      servings: tpl.servings, time: tpl.time, temp: tpl.temp || '',
+      ings: tpl.ings.map(ingLineToText).join('\n'),
+      steps: tpl.steps.join('\n'),
+    };
+    d.nutrition = estimateNutrition(tpl.ings, d.servings);
+    let meta = {type:'template-fallback', conf:'alacsony',
+      warnings:['nem sikerült a valódi beolvasás — sablonból indultunk' + (fetchErr ? ' (' + fetchErr + ')' : '')]};
+
+    if (server){
+      const sIngs = (server.ingredients || []).map(i => i.raw || i.n).filter(Boolean);
+      const sSteps = (server.steps || []).filter(Boolean);
+      if (sIngs.length >= 2 && sSteps.length >= 1){
+        // strukturált vagy lista-szintű adat jött a szerverről —
+        // a sablon számai (idő/hőfok/adag) itt már NE szivárogjanak be
+        d = {...d,
+          title: server.title || d.title,
+          image: server.image || null,
+          sourceLabel: server.sourceLabel || d.sourceLabel,
+          servings: parseInt(server.servings) || 2,
+          time: server.time || 30,
+          temp: server.temp || '',
+          ings: sIngs.map(l => ingLineToText(parseIngLine(l))).join('\n'),
+          steps: sSteps.map(huifyStep).join('\n'),
+          notes: server.notes || '',
+          nutrition: server.nutrition || d.nutrition,
+        };
+        meta = {type: server.rawSourceType, conf: server.importConfidence, warnings: server.warnings || [], adapter: server.siteAdapter || null};
+      } else if (server.extractedText){
+        // nincs strukturált adat — a kivont főszövegen fut a meglévő parser
+        const p = parseRecipeText(server.extractedText);
+        if (p.ings.length >= 2 && p.steps.length >= 1){
+          d = {...d,
+            title: server.title || p.title || d.title,
+            image: server.image || null,
+            servings: p.servings || parseInt(server.servings) || 2,
+            time: p.time || server.time || 30,
+            temp: p.temp || server.temp || '',
+            ings: p.ings.map(ingLineToText).join('\n'),
+            steps: p.steps.join('\n'),
+            nutrition: server.nutrition || estimateNutrition(p.ings, p.servings || server.servings || 2),
+          };
+          meta = {type:'text-parser', conf:'közepes',
+            warnings:[...new Set([...(server.warnings || []), 'lépéseket ellenőrizd'])],
+            adapter: server.siteAdapter || null};
+        } else {
+          d.title = server.title || d.title;
+          d.image = server.image || null;
+          meta = {type:'template-fallback', conf:'alacsony',
+            warnings:['nincs kiolvasható recept az oldalon — sablonból indultunk']};
+        }
+      }
+    }
+
+    // a kézzel bemásolt szöveg a legerősebb forrás — azzal pontosítunk
+    if (pasted.trim()){
+      const p = parseRecipeText(pasted);
+      if (p.ings.length >= 2 || p.steps.length){
+        d = {...d,
+          title: p.title || d.title,
+          servings: p.servings || d.servings, time: p.time || d.time, temp: p.temp || d.temp,
+          ings: p.ings.length >= 2 ? p.ings.map(ingLineToText).join('\n') : d.ings,
+          steps: p.steps.length ? p.steps.join('\n') : d.steps,
+        };
+        d.nutrition = estimateNutrition(p.ings.length >= 2 ? p.ings : d.ings.split('\n').filter(Boolean).map(parseIngLine), d.servings);
+        if (meta.type === 'template-fallback')
+          meta = {type:'text-parser', conf:'közepes', warnings:['a bemásolt szövegből olvastuk — ellenőrizd']};
+      }
+    }
+
+    d.flags = (meta.warnings || []).slice(0, 4);
+    d.importMeta = meta;
+    d.importSnapshot = draftToVersion(d);
+    goReview(d);
+  }
+  function importText(){
+    const p = parseRecipeText(pasted);
+    const tpl = matchTemplate((p.title || '') + ' ' + pasted.slice(0, 300));
+    const d = {...emptyDraft(),
+      title: p.title || 'Beillesztett recept',
+      emoji: tpl.emoji, bg: tpl.bg,
+      servings: p.servings || 2, time: p.time || 30,
+      temp: p.temp || '',
+      ings: p.ings.map(ingLineToText).join('\n'),
+      steps: p.steps.join('\n'),
+      flags: textFlags(p, false),
+    };
+    d.nutrition = estimateNutrition(p.ings, d.servings);
+    d.importSnapshot = draftToVersion(d);
+    goReview(d);
+  }
+
+  if (stage === 'pick') return (
+    <div>
+      <button className="back" onClick={onCancel}>← Vissza</button>
+      <h2 className="pagetitle">Új recept mentése</h2>
+      <p className="pagesub">Hogyan érkezik a recept?</p>
+      <div className="modecards">
+        <button className="modecard" onClick={()=>{setMode('link'); setStage('input');}}>
+          <span className="ic">🔗</span>
+          <span><h3>Link beillesztése</h3><p>URL-ből kitöltjük a mezőket — te csak ellenőrzöd.</p></span>
+        </button>
+        <button className="modecard" onClick={()=>{setMode('text'); setStage('input');}}>
+          <span className="ic">📋</span>
+          <span><h3>Szöveg beillesztése</h3><p>Bemásolt receptből kiszedjük a hozzávalókat és lépéseket, a sztorizást kidobjuk.</p></span>
+        </button>
+        <button className="modecard" onClick={()=>{setMode('manual'); goReview(emptyDraft());}}>
+          <span className="ic">✍️</span>
+          <span><h3>Kézi felvétel</h3><p>Üres űrlap — nagyi receptje, saját kísérlet.</p></span>
+        </button>
+      </div>
+    </div>
+  );
+
+  if (stage === 'input') return (
+    <div>
+      <button className="back" onClick={()=>setStage('pick')}>← Vissza</button>
+      <h2 className="pagetitle">{mode==='link' ? 'Link beillesztése' : 'Szöveg beillesztése'}</h2>
+      <p className="pagesub">{mode==='link' ? 'Illeszd be a recept linkjét' : 'Másold be a teljes receptszöveget — a többit intézzük'}</p>
+      <div className="panel">
+        {mode==='link' && (
+          <div>
+            <div className="field"><label>Recept URL</label>
+              <input value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://…"/></div>
+            <div className="field"><label>Oldal szövege vagy videó-caption (opcionális)</label>
+              <textarea rows="6" value={pasted} onChange={e=>setPasted(e.target.value)}
+                placeholder="Videólinknél másold be a caption / leírás szövegét is — abból pontosabban kitöltjük a mezőket."/>
+              <div className="hint">A link alapján felismerjük a recept típusát, és teljes, főzhető vázat töltünk be. Videólinknél (TikTok, YouTube, Insta) a bizonytalan adatokat külön jelöljük — a bemásolt caption pontosítja őket.</div>
+              <div className="demobtns">
+                <span className="hint" style={{marginTop:2}}>Teszt-caption:</span>
+                {DEMO_CAPTIONS.slice(0,2).map(dc=>(
+                  <button key={dc.label} onClick={()=>setPasted(dc.text)}>{dc.label}</button>
+                ))}
+              </div>
+            </div>
+            <button className="btn primary" disabled={!url.trim() || importing} onClick={importLink}>
+              {importing ? '🌐 Olvassuk az oldalt…' : 'Beolvasás →'}
+            </button>
+            <div className="hint" style={{marginTop:8}}>
+              Sima receptoldalnál valódi beolvasást próbálunk (schema.org / oldal szövege) — ha nem megy, sablonból indulunk, és ezt jelezzük.
+            </div>
+          </div>
+        )}
+        {mode==='text' && (
+          <div>
+            <div className="field"><label>Receptszöveg</label>
+              <textarea rows="12" value={pasted} onChange={e=>setPasted(e.target.value)}
+                placeholder={'Ide jöhet minden: cím, sztori, hozzávalók, lépések…\n\nMehet TikTok/Insta caption is — a hashtageket, mentionöket és a „kövess be” sorokat kidobjuk.'}/>
+              <div className="demobtns">
+                <span className="hint" style={{marginTop:2}}>Próbáld ki:</span>
+                {DEMO_CAPTIONS.map(dc=>(
+                  <button key={dc.label} onClick={()=>setPasted(dc.text)}>{dc.label}</button>
+                ))}
+              </div>
+            </div>
+            <button className="btn primary" disabled={!pasted.trim()} onClick={importText}>Feldolgozás →</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // review
+  const ingLines = draft.ings.split('\n').filter(l=>l.trim());
+  const stepLines = draft.steps.split('\n').filter(l=>l.trim());
+  const nIngs = ingLines.length;
+  const nSteps = stepLines.length;
+  const parsedIngs = ingLines.map(parseIngLine);
+  const qtyMissingN = parsedIngs.filter(i => i.q == null).length;
+  const meaningfulSteps = stepLines.filter(l => l.trim().split(/\s+/).length >= 3).length;
+  // csak valódi sütős lépés számít (serpenyős „süsd le” nem): sütő/tepsi/oven/bake vagy „N fok”
+  const needsTemp = !String(draft.temp).trim() && /sütő|tepsi|oven|bake|preheat|\d+\s*fok/i.test(draft.steps);
+  const problems = [];
+  if (nIngs < 2) problems.push(nIngs === 0
+    ? 'Még nincs egy hozzávaló sem — enélkül nem lesz főzhető a recept.'
+    : 'Csak egy hozzávalót találtunk — legalább kettő kell egy főzhető recepthez.');
+  if (meaningfulSteps < 1) problems.push('Nem találtunk értelmes lépést — írj be legalább egyet (pár szóval).');
+  const blocked = mode !== 'manual' && (nIngs < 2 || meaningfulSteps < 1);
+  const isVideo = draft.sourceType === 'video';
+  const fromCaption = draft.flags.includes('captionből olvasva');
+  const qWarns = [];
+  const previewNutrition = draftToVersion(draft).nutrition;
+  if (nIngs >= 2 && nIngs <= 3)
+    qWarns.push('Kevés hozzávaló (' + nIngs + ') — nézd át, nem hiányzik-e valami');
+  if (qtyMissingN > 0 && nIngs > 0)
+    qWarns.push(qtyMissingN === nIngs
+      ? 'Minden mennyiség üres — becsüld meg őket'
+      : 'Majdnem kész — ' + qtyMissingN + ' hozzávalót ellenőrizz (nincs mennyisége)');
+  if (needsTemp) qWarns.push('Hiányzik a hőfok — pedig sütős lépés van benne');
+  if (nSteps > 0 && nSteps < 2) qWarns.push('Kevés lépést találtunk — nézd meg, nem maradt-e ki valami');
+  const dupe = draft.sourceUrl && (recipes || []).some(r => r.source && r.source.url === draft.sourceUrl);
+  if (dupe) qWarns.push('Ezt a linket már mentetted egyszer — lehet, hogy duplikátum lesz');
+  // sablonból indult import sosem lehet "Jónak tűnik"
+  const isFallback = draft.importMeta && draft.importMeta.type === 'template-fallback';
+  const quality = isFallback
+    ? [{ok:false, t:'Sablonból indultunk — mindenképp nézd át'}, ...qWarns.map(t => ({ok:false, t}))]
+    : (qWarns.length === 0 && nIngs >= 2 && meaningfulSteps >= 2)
+      ? [{ok:true, t:'Jónak tűnik — mehet a könyvbe'}]
+      : qWarns.map(t => ({ok:false, t}));
+  const srcline = mode === 'manual' ? '✍️ kézzel felvéve'
+    : isVideo ? '🎬 videólink · ' + draft.sourceLabel + (fromCaption ? ' + caption' : ' (caption nélkül)')
+    : mode === 'text' ? (fromCaption ? '📋 captionből olvasva' : '📋 beillesztett szövegből')
+    : '🔗 linkből · ' + draft.sourceLabel;
+
+  return (
+    <div>
+      <button className="back" onClick={()=>mode==='manual' ? setStage('pick') : setStage('input')}>← Vissza</button>
+      <h2 className="pagetitle">{mode==='manual' ? 'Új recept' : 'Ellenőrzés'}</h2>
+      <p className="pagesub">{mode==='manual' ? 'Töltsd ki, amit tudsz — később is bővíthető' : 'Nézd át gyorsan — adag, idő, hőfok, hozzávalók — aztán mehet a könyvbe'}</p>
+      <div style={{display:'flex', gap:9, alignItems:'center', flexWrap:'wrap'}}>
+        <div className="srcline">{srcline}</div>
+        {draft.importMeta && draft.importMeta.conf && (
+          <span className={'confchip ' + draft.importMeta.conf} style={{marginBottom:14}}>
+            megbízhatóság: {draft.importMeta.conf}
+          </span>
+        )}
+        {draft.image && (
+          <img className="imgpreview" style={{marginBottom:14}} src={draft.image} alt=""
+            onError={e => { e.target.style.display = 'none'; }}/>
+        )}
+      </div>
+      {mode!=='manual' && (
+        <div className="importnote">
+          {isVideo
+            ? (fromCaption
+                ? <span>🎬 <b>Videólink + caption alapján receptváz.</b> A captionből olvastuk ki a mezőket — a jelölt adatok becsültek, nézd át őket.</span>
+                : <span>🎬 <b>Videólinkből nem olvasunk be</b> — caption nélkül sablon receptváz készült. Másold be a videó leírását, abból pontosítunk.</span>)
+            : mode==='link' && draft.importMeta ? (
+                draft.importMeta.type === 'schema' || draft.importMeta.type === 'microdata'
+                  ? <span>🌐 <b>Valódi oldalból olvasva.</b> Forrás: strukturált receptadat — a mezők az oldal saját adataiból jöttek.</span>
+                : draft.importMeta.type === 'readability' || draft.importMeta.type === 'text-parser'
+                  ? <span>🌐 <b>Valódi oldalból olvasva.</b> Forrás: oldal szövegéből olvasva — nézd át figyelmesen.</span>
+                  : <span>📦 <b>Szimulált sablon — ellenőrizd.</b> Nem tudtuk biztosan beolvasni, sablonból indultunk.</span>
+              )
+            : <span>✨ Ezt olvastuk ki. Minden mező szerkeszthető, mielőtt véglegesíted.</span>}
+        </div>
+      )}
+      {draft.flags.length > 0 && (
+        <div className="flagchips">
+          {draft.flags.map(f => <span className="flag" key={f}>≈ {f}</span>)}
+        </div>
+      )}
+      {mode!=='manual' && quality.length > 0 && (
+        <div className="quality">
+          <div className="qt">Gyors ellenőrzés</div>
+          {quality.map((qi,i)=>(
+            <div className={'qi ' + (qi.ok ? 'qok' : 'qwarn')} key={i}>{qi.ok ? '✓' : '◦'} {qi.t}</div>
+          ))}
+        </div>
+      )}
+      <div className="panel">
+        <div className="field"><label>Cím</label>
+          <input value={draft.title} onChange={e=>setDraft({...draft, title:e.target.value})} placeholder="pl. Rakott krumpli"/></div>
+        <div className="field"><label>Kép</label>
+          <div className="emojirow">
+            {EMOJIS.map(e=>(
+              <button key={e} className={draft.emoji===e?'on':''} onClick={()=>setDraft({...draft, emoji:e})}>{e}</button>
+            ))}
+          </div>
+        </div>
+        <div className="fieldrow">
+          <div className="field"><label>Adag</label>
+            <input type="number" value={draft.servings} onChange={e=>setDraft({...draft, servings:e.target.value})}/></div>
+          <div className="field"><label>Idő (perc)</label>
+            <input type="number" value={draft.time} onChange={e=>setDraft({...draft, time:e.target.value})}/></div>
+          <div className="field"><label>Hőfok (°C)</label>
+            <input type="number" value={draft.temp} placeholder="—"
+              onChange={e=>setDraft({...draft, temp:e.target.value})}/></div>
+          <div className="field"><label>Státusz</label>
+            <select value={draft.status} onChange={e=>setDraft({...draft, status:e.target.value})}>
+              {STATUS_KEYS.map(k=><option key={k} value={k}>{STATUSES[k].label}</option>)}
+            </select></div>
+          <div className="field"><label>Kalória / adag</label>
+            <input type="number" value={draft.nutritionKcal}
+              placeholder={previewNutrition?.kcalPerServing ? String(previewNutrition.kcalPerServing) : '—'}
+              onChange={e=>setDraft({...draft, nutritionKcal:e.target.value})}/></div>
+        </div>
+        {previewNutrition?.kcalPerServing && (
+          <div className="nutribox">
+            <div className="nutritop">
+              <span className="nutrikcal">🔥 {nutritionLabel(previewNutrition)}</span>
+              <span className="nutrisrc">
+                {previewNutrition.source === 'schema' ? 'forrásból'
+                  : previewNutrition.source === 'manual' ? 'kézzel megadva'
+                  : 'becsült — konyhai tájékoztató érték'} · {previewNutrition.confidence}
+              </span>
+            </div>
+            {previewNutrition.warnings?.length > 0 && (
+              <div className="flagchips" style={{margin:'8px 0 0'}}>
+                {previewNutrition.warnings.map(w => <span className="flag" key={w}>≈ {w}</span>)}
+              </div>
+            )}
+          </div>
+        )}
+        {mode==='manual' && (
+          <div className="field"><label>Forrás</label>
+            <input value={draft.sourceLabel} onChange={e=>setDraft({...draft, sourceLabel:e.target.value})} placeholder="pl. nagymama füzete"/></div>
+        )}
+        <div className="field"><label>Hozzávalók (soronként egy: mennyiség egység név)</label>
+          <textarea rows="7" value={draft.ings} onChange={e=>setDraft({...draft, ings:e.target.value})}
+            placeholder={'50 dkg krumpli\n4 db tojás\n1 tk só'}/></div>
+        <div className="field"><label>Lépések (soronként egy)</label>
+          <textarea rows="7" value={draft.steps} onChange={e=>setDraft({...draft, steps:e.target.value})}
+            placeholder={'A krumplit héjában megfőzzük.\nFelkarikázzuk, rétegezzük…'}/></div>
+        <div className="field"><label>Saját jegyzet</label>
+          <textarea rows="2" value={draft.notes} onChange={e=>setDraft({...draft, notes:e.target.value})}
+            placeholder="pl. 170 fok elég, kevesebb só…"/></div>
+        {problems.length > 0 && (
+          <div className="warnbox">
+            {problems.map((p,i)=><div key={i}>🌿 {p}</div>)}
+            {blocked && <div style={{fontWeight:600}}>A mentéshez pótold a hiányzót — így nem lenne miből főzni.</div>}
+          </div>
+        )}
+        <button type="button" className={'togglerow'+(draft.toPool?' on':'')}
+          aria-pressed={draft.toPool}
+          onClick={()=>setDraft({...draft, toPool:!draft.toPool})}>
+          <span className="tg"/>🍲 Mentés után mehet a heti poolba
+          <span className="tgstate">{draft.toPool ? '✓ benne lesz' : 'most nem'}</span>
+        </button>
+        <div className="btnrow" style={{margin:0}}>
+          <button className="btn primary" disabled={!draft.title.trim() || blocked} onClick={()=>{
+            const reviewed = draftToVersion(draft);
+            const original = draft.importSnapshot || reviewed;
+            onSave({
+              id: nid(), title: draft.title.trim(), emoji: draft.emoji, bg: draft.bg,
+              image: draft.image || null,
+              source: draft.sourceType==='kézzel'
+                ? {type:'kézzel', label:draft.sourceLabel || 'kézzel felvéve'}
+                : {type:draft.sourceType, url:draft.sourceUrl, label:draft.sourceLabel, caption: isVideo && fromCaption},
+              status: draft.status,
+              original,
+              ours: mode==='manual' ? null : reviewed,
+              flags: draft.flags,
+              importInfo: draft.importMeta ? {
+                path: draft.importMeta.type,
+                confidence: draft.importMeta.conf,
+                warnings: draft.importMeta.warnings || [],
+                adapter: draft.importMeta.adapter || null,
+                date: new Date().toISOString().slice(0, 10),
+                url: draft.sourceUrl || null,
+              } : null,
+              tags: deriveTags(reviewed, draft.tags),
+              notes: draft.notes, ratings: [],
+            }, draft.toPool);
+          }}>✓ Mentés a könyvbe</button>
+          <button className="btn ghost" onClick={onCancel}>Mégse</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Heti meal pool ---------------- */
+
+/* Átfedő alapanyagok kereséséhez — só/bors/olaj kimarad, az mindig van */
+const OVERLAP_BASES = ['fokhagyma','vöröshagyma','tejszín','citrom','paradicsom','krumpli','tojás','parmezán','petrezselyem','gomba','sajt','vaj','csirke','paprika','tejföl','kókusztej','lime','rizs'];
+
+function Pool({pool, recipes, todayId, onSetToday, noShop, onSetNoShop, onToggleCooked, onRemove, onOpen, onCook, onNewWeek, onGoBook}){
+  const [confirmWeek, setConfirmWeek] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(null);
+  const items = pool.map(p => ({...p, r: recipes.find(r=>r.id===p.id)})).filter(p=>p.r);
+  const cookedCount = items.filter(i=>i.cooked).length;
+  const today = items.find(i => i.r.id === todayId && !i.cooked);
+
+  function lastHassle(r){ return r.ratings.length ? (r.ratings[r.ratings.length-1].hassle || null) : null; }
+
+  // Ajánlások: pontozás + emberi indok
+  const recos = items
+    .filter(p => !p.cooked)
+    .map(p => {
+      const r = p.r, v = r.ours || r.original;
+      const miss = pantryMissing(r);
+      const reasons = []; let score = 0;
+      if (v.time <= 25){ score += 2; reasons.push('gyors — kész ' + v.time + ' perc alatt'); }
+      else if (v.time <= 35) score += 1;
+      const h = lastHassle(r);
+      if (h != null && h <= 2){ score += 2; reasons.push('kevés macera, bevált'); }
+      if ((r.tags||[]).includes('egyserpenyős')){ score += 1; reasons.push('kevés mosogatás'); }
+      if (miss === 0){ score += 3; reasons.push('ehhez minden megvan itthon'); }
+      else if (miss <= 2){ score += 2; reasons.push('ehhez már majdnem minden van'); }
+      if (r.status === 'kedvenc'){ score += 2; reasons.push('comfort food, bevált kedvenc'); }
+      if (v.servings >= 4){ score += 1; reasons.push('kényelmes vacsora, marad holnapra is'); }
+      if ((r.tags||[]).includes('olcsó')){ score += 1; reasons.push('jó hétköznapi mentés'); }
+      if (noShop) score += Math.max(0, 4 - miss) * 3;
+      return {p, r, v, miss, score, reasons: reasons.slice(0, 2)};
+    })
+    .sort((a,b) => b.score - a.score)
+    .slice(0, 3);
+
+  // Közös alapanyagok a pool receptjei közt
+  const overlap = (() => {
+    const counts = {};
+    items.forEach(p => {
+      const v = p.r.ours || p.r.original;
+      const seen = new Set();
+      v.ingredients.forEach(i => {
+        const n = i.n.toLowerCase();
+        OVERLAP_BASES.forEach(b => { if (n.includes(b)) seen.add(b); });
+      });
+      seen.forEach(b => counts[b] = (counts[b] || 0) + 1);
+    });
+    return Object.entries(counts).filter(([,c]) => c >= 2).map(([b]) => b);
+  })();
+
+  return (
+    <div>
+      <h2 className="pagetitle">Ezen a héten ezekből főzünk</h2>
+      <p className="pagesub">Nem naptár — csak egy medence. Aznap döntjük el, melyik legyen.</p>
+      <div className="pooldots">
+        {Array.from({length:6}).map((_,i)=><span key={i} className={i<items.length?'f':''}/>)}
+      </div>
+      {items.length===0 && (
+        <div className="empty">Üres a heti medence.<br/>Dobj be 4–6 receptet a könyvből! 🍲<br/><br/>
+          <button className="btn sage" onClick={onGoBook}>Receptek böngészése</button>
+        </div>
+      )}
+
+      {items.length > 0 && (
+        <button type="button" className={'togglerow compact'+(noShop?' on':'')}
+          aria-pressed={noShop}
+          onClick={()=>onSetNoShop(!noShop)}>
+          <span className="tg"/>🧺 Ma ne vásároljunk — abból főzzünk, ami itthon van
+          <span className="tgstate">{noShop ? '✓ bekapcsolva' : 'ki'}</span>
+        </button>
+      )}
+
+      {today && (
+        <div className="todaybanner">
+          <span style={{fontSize:22}}>{today.r.emoji}</span>
+          <span style={{flex:1}}><b>Ma: {today.r.title}</b><br/>
+            <span style={{fontSize:12.5, color:'var(--ink-soft)'}}>Jó főzést! Ha kész, pipáld ki — vagy indítsd a főzés módot.</span></span>
+          <button className="btn small primary" onClick={()=>onCook(today.r.id)}>🍳 Főzés</button>
+          <button className="btn small ghost" onClick={()=>onSetToday(null)}>mégse</button>
+        </div>
+      )}
+
+      {!today && recos.length > 0 && (
+        <div className="decide">
+          <h3>Mit főzzünk ma?</h3>
+          <div className="dsub">{noShop ? 'Ma ebből lenne a legkevesebb kör a boltba:' : 'Három jelölt a heti medencéből:'}</div>
+          {recos.map(({p, r, v, miss, reasons}) => (
+            <div className="recocard" key={r.id}>
+              <Thumb className="pthumb" emoji={r.emoji} bg={r.bg} title={r.title} onClick={()=>onOpen(r.id)}/>
+              <div style={{flex:1, minWidth:0}} onClick={()=>onOpen(r.id)}>
+                <h4>{r.title}</h4>
+                {reasons.length > 0 && <div className="why">{reasons.join(' · ')}</div>}
+                {noShop && <div className="miss">{miss === 0 ? 'nem kell semmit venni hozzá' : 'kb. ' + miss + ' dolog hiányozhat'}</div>}
+              </div>
+              <button className="btn small sage" onClick={()=>onSetToday(r.id)}>Ma ezt főzzük</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {overlap.length > 1 && (
+        <div className="overlapbox">
+          🧄 <b>Közös alapanyagok:</b> {overlap.join(', ')} — egy bevásárlással több vacsora kijön.
+        </div>
+      )}
+
+      {items.map(p=>{
+        const v = p.r.ours || p.r.original;
+        const h = lastHassle(p.r);
+        const isToday = todayId === p.r.id && !p.cooked;
+        return (
+          <div className={'poolcard'+(p.cooked?' done':'')+(isToday?' today':'')} key={p.id}>
+            <button className={'checkbtn'+(p.cooked?' on':'')} title="Megfőztük"
+              onClick={()=>onToggleCooked(p.id)}>{p.cooked?'✓':''}</button>
+            <Thumb className="pthumb" emoji={p.r.emoji} bg={p.r.bg} title={p.r.title}/>
+            <div style={{flex:1, minWidth:0}} onClick={()=>onOpen(p.id)}>
+              <h3>{isToday && '🍳 '}{p.r.title}</h3>
+              <div className="sub">
+                ⏱ {v.time} perc · {v.servings} adag
+                {h != null && <span> · <span className="machip">{'●'.repeat(h)}{'○'.repeat(5-h)}</span></span>}
+                {p.cooked && ' · megfőztük ✓'}
+              </div>
+              <div style={{display:'flex', gap:5, flexWrap:'wrap', marginTop:4, alignItems:'center'}}>
+                <Badge status={p.r.status}/>
+                {(p.r.tags||[]).slice(0,2).map(t=><span className="tagchip" key={t}>{t}</span>)}
+              </div>
+            </div>
+            {!p.cooked && !isToday && <button className="btn small" onClick={()=>onSetToday(p.r.id)}>Ma ezt</button>}
+            {isToday && <button className="btn small primary" onClick={()=>onCook(p.r.id)}>🍳</button>}
+            <button className="btn small ghost" title="Kivesz a hétből"
+              style={confirmRemove===p.id ? {color:'var(--danger)', borderColor:'var(--danger)'} : {}}
+              onClick={()=>{
+                if (confirmRemove === p.id){ setConfirmRemove(null); onRemove(p.id); }
+                else setConfirmRemove(p.id);
+              }}>
+              {confirmRemove===p.id ? 'biztos?' : '✕'}
+            </button>
+          </div>
+        );
+      })}
+      {items.length>0 && (
+        <div className="btnrow" style={{justifyContent:'center'}}>
+          <span style={{alignSelf:'center', color:'var(--ink-soft)', fontSize:14}}>{cookedCount}/{items.length} megfőzve</span>
+          {!confirmWeek
+            ? <button className="btn small" onClick={()=>setConfirmWeek(true)}>🔄 Új hét kezdése</button>
+            : <React.Fragment>
+                <button className="btn small" style={{borderColor:'var(--danger)', color:'var(--danger)'}}
+                  onClick={()=>{setConfirmWeek(false); onNewWeek();}}>Biztos — medence + pipák törlése</button>
+                <button className="btn small ghost" onClick={()=>setConfirmWeek(false)}>Mégse</button>
+              </React.Fragment>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Bevásárlólista ---------------- */
+
+/* Bolti kategóriák — a besorolás sorrendje számít (specifikustól az általánosig) */
+const CAT_DEFS = [
+  {name:'Háztartás',           re:/wc|papírtörlő|mosogató|mosószer|szalvéta|zacskó|fólia|szivacs/i},
+  {name:'Fűszer / szósz',      re:/\bsó\b|bors\b|pirospaprika|curry|fűszer|oregán|bazsalikom|kömény|fahéj|chilipehely|szósz|mustár|ketchup|szójaszósz|ecet|olaj|méz/i},
+  {name:'Szárazáru',           re:/tészta|spagetti|penne|csusza|rizs|liszt|cukor|sütőpor|zabpehely|kókusztej|konzerv|alaplé|\bbab\b|lencse|dió|mandula|morzsa|élesztő|keksz|kakaó|kávé|bor\b/i},
+  {name:'Tejtermék',           re:/tej\b|tejföl|tejszín|túró|sajt|parmezán|feta|vaj\b|joghurt|mozzarell|mascarpon|tojás/i},
+  {name:'Hús / hal',           re:/csirke|hús|kolbász|bacon|sonka|\bhal\b|lazac|pulyka|marha|sertés|darált|tarja|comb\b|mell\b/i},
+  {name:'Zöldség / gyümölcs',  re:/paprik|paradicsom|hagym|krumpli|burgony|citrom|lime|gomb|répa|zeller|petrezsely|sütőtök|zöldség|borsó|karfiol|alma|banán|saláta|uborka|cukkini|padlizsán|spenót|brokkoli|gyümölcs|kenyér/i},
+];
+const CAT_ORDER = ['Zöldség / gyümölcs','Hús / hal','Tejtermék','Szárazáru','Fűszer / szósz','Háztartás','Egyéb'];
+const CAT_ICONS = {'Zöldség / gyümölcs':'🥕','Hús / hal':'🍗','Tejtermék':'🥛','Szárazáru':'🌾','Fűszer / szósz':'🧂','Háztartás':'🧻','Egyéb':'🛒'};
+function catOf(name){
+  const hit = CAT_DEFS.find(c => c.re.test(name));
+  return hit ? hit.name : 'Egyéb';
+}
+
+function Shopping({pool, recipes, checkedAuto, setCheckedAuto, haveHome, setHaveHome, staples, setStaples}){
+  const auto = useMemo(()=>{
+    const map = new Map();
+    pool.forEach(p=>{
+      const r = recipes.find(x=>x.id===p.id); if(!r) return;
+      const v = r.ours || r.original;
+      v.ingredients.forEach(i=>{
+        const key = i.n.toLowerCase().trim();
+        const e = map.get(key);
+        if (e && e.u === i.u && typeof e.q === 'number' && typeof i.q === 'number'){ e.q += i.q; e.from.push(r.title); }
+        else if (e){ e.from.push(r.title); e.extra = true; }
+        else map.set(key, {...i, from:[r.title]});
+      });
+    });
+    return [...map.values()];
+  }, [pool, recipes]);
+
+  const byCat = useMemo(()=>{
+    const g = {};
+    auto.forEach(i => { const c = catOf(i.n); (g[c] = g[c] || []).push(i); });
+    return g;
+  }, [auto]);
+
+  const [newStaple, setNewStaple] = useState('');
+  const toBuy = auto.filter(i => !haveHome[i.n.toLowerCase().trim()] && !checkedAuto[i.n.toLowerCase().trim()]).length;
+
+  return (
+    <div>
+      <h2 className="pagetitle">Közös bevásárlólista</h2>
+      <p className="pagesub">A heti pool receptjeiből + az állandó dolgokból. Kategóriák szerint, ahogy a boltban járunk.</p>
+
+      <div className="section">
+        <h4>🍳 Receptekből ({toBuy} tétel a kosárba)</h4>
+        {auto.length > 0 && (
+          <div className="hint" style={{margin:'-4px 0 4px'}}>
+            zöld pipa = <b>megvettem</b> · 🏠 = <b>van otthon</b>, nem kell venni
+          </div>
+        )}
+        {auto.length===0 && <div className="empty" style={{padding:'22px'}}>Dobj recepteket a heti poolba, és ide kerülnek a hozzávalóik — összevonva.</div>}
+        {CAT_ORDER.filter(c => byCat[c] && byCat[c].length).map(c => (
+          <div key={c}>
+            <div className="cathead">{CAT_ICONS[c]} {c}</div>
+            {byCat[c].map((i,k)=>{
+              const key = i.n.toLowerCase().trim();
+              const done = !!checkedAuto[key];
+              const home = !!haveHome[key];
+              return (
+                <div className={'shopitem'+(done?' done':'')+(home?' home':'')} key={k}
+                  onClick={()=>setCheckedAuto({...checkedAuto, [key]:!done})}>
+                  <span className={'sq'+(done?' on':'')}>{done?'✓':''}</span>
+                  <span style={{minWidth:0}}>
+                    <span className="nm">{i.n}</span>
+                    <span className="from">{home ? 'van otthon — nem kell venni' : [...new Set(i.from)].join(' + ')}</span>
+                  </span>
+                  <span className="qty">{[fmtQ(i.q), i.u].filter(Boolean).join(' ')}{i.extra?' +':''}</span>
+                  <button className={'homebtn'+(home?' on':'')}
+                    title={home ? 'van otthon — nem kell venni' : 'jelöld, ha van otthon'}
+                    onClick={e=>{e.stopPropagation(); setHaveHome({...haveHome, [key]:!home});}}>
+                    {home ? '🏠 ✓' : '🏠'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      <hr className="divider"/>
+
+      <div className="section">
+        <h4>🧺 Állandó lista</h4>
+        {staples.map((s,k)=>(
+          <div className={'shopitem'+(s.done?' done':'')} key={k}
+            onClick={()=>setStaples(staples.map((x,i)=>i===k?{...x,done:!x.done}:x))}>
+            <span className={'sq'+(s.done?' on':'')}>{s.done?'✓':''}</span>
+            <span className="nm">{s.name}</span>
+            <button className="btn small ghost" style={{marginLeft:'auto'}}
+              onClick={e=>{e.stopPropagation(); setStaples(staples.filter((_,i)=>i!==k));}}>✕</button>
+          </div>
+        ))}
+        <div className="addrow">
+          <input value={newStaple} onChange={e=>setNewStaple(e.target.value)}
+            onKeyDown={e=>{ if(e.key==='Enter' && newStaple.trim()){ setStaples([...staples,{name:newStaple.trim(),done:false}]); setNewStaple(''); }}}
+            placeholder="pl. mosogatószer…"/>
+          <button className="btn" disabled={!newStaple.trim()}
+            onClick={()=>{setStaples([...staples,{name:newStaple.trim(),done:false}]); setNewStaple('');}}>+ Hozzáad</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- App ---------------- */
+
+function App(){
+  const [recipes, setRecipes] = useState(()=>SEED.map(withNutritionRecipe));
+  const [tab, setTab] = useState('book');            // book | pool | shop
+  const [selectedId, setSelectedId] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [cookingId, setCookingId] = useState(null);
+  const [filter, setFilter] = useState('mind');
+  const [pool, setPool] = useState([{id:2, cooked:true}, {id:1, cooked:false}, {id:3, cooked:false}]);
+  const [todayId, setTodayId] = useState(null);
+  const [noShop, setNoShop] = useState(false);
+  const [checkedAuto, setCheckedAuto] = useState({});
+  const [haveHome, setHaveHome] = useState({});
+  const [staples, setStaples] = useState([
+    {name:'tej', done:false},{name:'tojás', done:true},{name:'kávé', done:false},
+    {name:'wc-papír', done:false},{name:'kenyér', done:false},
+  ]);
+
+  const [dataMsg, setDataMsg] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  const [saveMsg, setSaveMsg] = useState('');
+
+  const selected = recipes.find(r=>r.id===selectedId);
+  const cookingRecipe = recipes.find(r=>r.id===cookingId);
+
+  const appState = useMemo(() => ({
+    recipes, pool, todayId, noShop, checkedAuto, haveHome, staples,
+  }), [recipes, pool, todayId, noShop, checkedAuto, haveHome, staples]);
+
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/state')
+      .then(r => r.json())
+      .then(j => {
+        if (!alive) return;
+        const s = j && j.state;
+        if (s && Array.isArray(s.recipes)){
+          setRecipes(s.recipes.map(withNutritionRecipe));
+          setPool(Array.isArray(s.pool) ? s.pool : []);
+          setTodayId(s.todayId ?? null);
+          setNoShop(!!s.noShop);
+          setCheckedAuto(s.checkedAuto || {});
+          setHaveHome(s.haveHome || {});
+          setStaples(Array.isArray(s.staples) ? s.staples : []);
+          _id = Math.max(_id, ...s.recipes.map(r => r.id || 0));
+          setSaveMsg('Betöltve a helyi mentésből.');
+        } else {
+          setSaveMsg('Új helyi mentés indul.');
+        }
+      })
+      .catch(() => setSaveMsg('Nem tudtuk betölteni a helyi mentést — memóriából indult.'))
+      .finally(() => alive && setLoaded(true));
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const t = setTimeout(() => {
+      apiFetch('/api/state', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(appState),
+      })
+        .then(r => r.json())
+        .then(j => setSaveMsg(j && j.ok ? 'Automatikusan mentve.' : 'Mentési hiba.'))
+        .catch(() => setSaveMsg('Mentési hiba — a szerver nem elérhető.'));
+    }, 650);
+    return () => clearTimeout(t);
+  }, [appState, loaded]);
+
+  function updateRecipe(id, fn){
+    setRecipes(rs => rs.map(r => r.id===id ? fn(r) : r));
+  }
+  function togglePool(id){
+    setPool(p => p.some(x=>x.id===id) ? p.filter(x=>x.id!==id) : (p.length>=6 ? p : [...p, {id, cooked:false}]));
+  }
+  function deleteRecipe(id){
+    setRecipes(rs => rs.filter(r => r.id !== id));
+    setPool(p => p.filter(x => x.id !== id));
+    if (todayId === id) setTodayId(null);
+    setSelectedId(null);
+  }
+  function finishCooking(rating){
+    const newNote = rating.changeNote || rating.cookNote || rating.note;
+    updateRecipe(cookingId, r=>({
+      ...r,
+      ratings:[...r.ratings, rating],
+      status: rating.again === false ? 'nemjottbe' : (r.status === 'kedvenc' ? 'kedvenc' : 'foztuk'),
+      // a „mit változtatnánk” kiemelt helyre kerül, nem vész el a jegyzetek közt
+      nextTime: newNote || r.nextTime,
+      nextTimeDone: newNote ? false : r.nextTimeDone,
+    }));
+    setPool(p => p.map(x => x.id===cookingId ? {...x, cooked:true} : x));
+    if (todayId === cookingId) setTodayId(null);
+    setCookingId(null);
+  }
+  function closeCooking(abortNote){
+    // félbehagyott főzés jegyzete ne vesszen el — a Saját jegyzetekhez kerül
+    if (abortNote && cookingId){
+      updateRecipe(cookingId, r=>({
+        ...r,
+        notes: r.notes ? r.notes + ' · ' + abortNote : abortNote,
+      }));
+    }
+    setCookingId(null);
+  }
+
+  function exportData(){
+    const data = {
+      app:'konyhamemoria', exported: new Date().toISOString().slice(0,10),
+      recipes, pool, todayId, noShop, checkedAuto, haveHome, staples,
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'konyhamemoria-' + data.exported + '.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    setDataMsg('Lementve fájlba — tedd biztos helyre, frissítés után innen tölthető vissza.');
+  }
+  function importData(e){
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const d = JSON.parse(reader.result);
+        if (!d || !Array.isArray(d.recipes) || !d.recipes.length) throw new Error('rossz formátum');
+        setRecipes(d.recipes.map(withNutritionRecipe));
+        setPool(Array.isArray(d.pool) ? d.pool : []);
+        setTodayId(d.todayId ?? null);
+        setNoShop(!!d.noShop);
+        setCheckedAuto(d.checkedAuto || {});
+        setHaveHome(d.haveHome || {});
+        if (Array.isArray(d.staples)) setStaples(d.staples);
+        setSelectedId(null);
+        _id = Math.max(_id, ...d.recipes.map(r => r.id || 0));
+        setDataMsg(d.recipes.length + ' recept betöltve a fájlból.');
+      }catch(err){
+        setDataMsg('Ezt a fájlt nem tudtuk beolvasni — konyhamemória-mentést válassz.');
+      }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  }
+
+  const filtered = filter==='mind' ? recipes : recipes.filter(r=>r.status===filter);
+
+  return (
+    <div className="app">
+      <header className="header">
+        <h1>Konyhamemória</h1>
+        <div className="sub">a mi közös receptkönyvünk ✳ kettőnknek</div>
+        <div className="rule"/>
+      </header>
+
+      {!adding && !selected && (
+        <nav className="tabs">
+          <button className={tab==='book'?'on':''} onClick={()=>setTab('book')}>📖 Receptek</button>
+          <button className={tab==='pool'?'on':''} onClick={()=>setTab('pool')}>
+            🍲 Heti pool{pool.length>0 && <span className="cnt">{pool.filter(p=>p.cooked).length}/{pool.length}</span>}
+          </button>
+          <button className={tab==='shop'?'on':''} onClick={()=>setTab('shop')}>🧺 Bevásárlás</button>
+        </nav>
+      )}
+
+      {adding ? (
+        <AddFlow
+          recipes={recipes}
+          onCancel={()=>setAdding(false)}
+          onSave={(r, toPool)=>{
+            setRecipes(rs=>[r, ...rs]);
+            if (toPool) setPool(p => (p.length>=6 || p.some(x=>x.id===r.id)) ? p : [...p, {id:r.id, cooked:false}]);
+            setAdding(false); setTab('book'); setSelectedId(r.id);
+          }}/>
+      ) : selected ? (
+        <Detail
+          recipe={selected}
+          onBack={()=>setSelectedId(null)}
+          onUpdate={fn=>updateRecipe(selected.id, fn)}
+          onDelete={()=>deleteRecipe(selected.id)}
+          onCook={()=>setCookingId(selected.id)}
+          inPool={pool.some(p=>p.id===selected.id)}
+          onTogglePool={()=>togglePool(selected.id)}/>
+      ) : tab==='book' ? (
+        <div>
+          <div className="chips">
+            <button className={filter==='mind'?'on':''} onClick={()=>setFilter('mind')}>Mind ({recipes.length})</button>
+            {STATUS_KEYS.map(k=>(
+              <button key={k} className={filter===k?'on':''} onClick={()=>setFilter(k)}>
+                {STATUSES[k].label} ({recipes.filter(r=>r.status===k).length})
+              </button>
+            ))}
+          </div>
+          {filtered.length===0
+            ? <div className="empty">Ilyen státuszú recept még nincs.</div>
+            : <div className="grid">
+                {filtered.map(r=>(
+                  <button className="card" key={r.id} onClick={()=>setSelectedId(r.id)}>
+                    <Thumb className="thumb" emoji={r.emoji} bg={r.bg} title={r.title} image={r.image}>
+                      {r.source.type==='video' && <span className="vidtag">▶ videó</span>}
+                    </Thumb>
+                    <div className="body">
+                      <h3>{r.title}</h3>
+                      <span className="src">{srcIcon(r.source)} {srcLabel(r.source)}</span>
+                      <Badge status={r.status}/>
+                    </div>
+                  </button>
+                ))}
+              </div>}
+          <div className="datarow">
+            <button className="btn small ghost" onClick={exportData}>💾 Könyv mentése fájlba</button>
+            <label className="btn small ghost" style={{cursor:'pointer'}}>
+              📂 Betöltés fájlból
+              <input type="file" accept=".json,application/json" style={{display:'none'}} onChange={importData}/>
+            </label>
+            <a className="btn small ghost" href="/dev-import-test.html" target="_blank" rel="noreferrer"
+              style={{textDecoration:'none', fontSize:'13.5px'}}>🧪 import teszt</a>
+            {dataMsg && <span className="hint">{dataMsg}</span>}
+            {saveMsg && <span className="hint">{saveMsg}</span>}
+          </div>
+        </div>
+      ) : tab==='pool' ? (
+        <Pool pool={pool} recipes={recipes}
+          todayId={todayId} onSetToday={setTodayId}
+          noShop={noShop} onSetNoShop={setNoShop}
+          onToggleCooked={id=>setPool(p=>p.map(x=>x.id===id?{...x,cooked:!x.cooked}:x))}
+          onRemove={id=>{setPool(p=>p.filter(x=>x.id!==id)); if(todayId===id) setTodayId(null);}}
+          onOpen={id=>{setSelectedId(id); setTab('book');}}
+          onCook={id=>setCookingId(id)}
+          onNewWeek={()=>{setPool([]); setCheckedAuto({}); setHaveHome({}); setTodayId(null);}}
+          onGoBook={()=>setTab('book')}/>
+      ) : (
+        <Shopping pool={pool} recipes={recipes}
+          checkedAuto={checkedAuto} setCheckedAuto={setCheckedAuto}
+          haveHome={haveHome} setHaveHome={setHaveHome}
+          staples={staples} setStaples={setStaples}/>
+      )}
+
+      {!adding && !cookingId && (
+        <button className="fab" title="Új recept" onClick={()=>{setAdding(true); setSelectedId(null);}}>+</button>
+      )}
+
+      {cookingRecipe && (
+        <CookMode recipe={cookingRecipe}
+          onClose={closeCooking}
+          onFinish={finishCooking}/>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

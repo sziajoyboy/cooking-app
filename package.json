@@ -1,0 +1,22 @@
+{
+  "name": "konyhamemoria",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Privát konyhanapló kettőnknek — recept-import backenddel",
+  "scripts": {
+    "start": "node server.js",
+    "mobile:prepare": "node scripts/prepare-mobile.js",
+    "ios:add": "npm run mobile:prepare && npx cap add ios",
+    "ios:sync": "npm run mobile:prepare && npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "@capacitor/ios": "^8.4.1"
+  }
+}

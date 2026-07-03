@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Konyhamemória — import tesztpanel</title>
+<style>
+  :root{
+    --cream:#FAF5EC; --paper:#FFFDF8; --ink:#3B3226; --ink-soft:#7A6E5C;
+    --terra:#C05B33; --sage:#6F7F5E; --mustard:#C99633; --plum:#8C5A6B; --line:#E8DFCF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:'Segoe UI', system-ui, sans-serif; background:var(--cream); color:var(--ink);
+    margin:0; padding:24px; line-height:1.5;
+  }
+  .wrap{max-width:1100px; margin:0 auto;}
+  h1{font-family:Georgia, serif; font-size:24px; margin:0 0 4px;}
+  .sub{color:var(--ink-soft); font-size:13.5px; margin-bottom:18px; font-style:italic;}
+  textarea{
+    width:100%; min-height:130px; font-family:Consolas, monospace; font-size:13px;
+    background:var(--paper); border:1.5px solid var(--line); border-radius:10px; padding:10px;
+  }
+  .btns{display:flex; gap:10px; margin:12px 0 20px; flex-wrap:wrap; align-items:center;}
+  button{
+    font-family:inherit; font-size:14px; font-weight:600; padding:10px 18px;
+    border-radius:10px; border:1.5px solid var(--line); background:var(--paper); cursor:pointer;
+  }
+  button.primary{background:var(--terra); border-color:var(--terra); color:#fff;}
+  button:disabled{opacity:.5; cursor:default;}
+  #status{font-size:13px; color:var(--ink-soft); font-style:italic;}
+  table{
+    width:100%; border-collapse:collapse; background:var(--paper);
+    border:1.5px solid var(--line); border-radius:12px; overflow:hidden; font-size:13px;
+  }
+  th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:1px;
+    color:var(--terra); padding:9px 10px; border-bottom:2px solid var(--line); background:#F7F1E4;
+  }
+  td{padding:9px 10px; border-bottom:1px dashed var(--line); vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .pill{
+    display:inline-block; font-size:11px; font-weight:700; padding:2px 9px;
+    border-radius:999px; white-space:nowrap;
+  }
+  .pill.schema, .pill.microdata{background:#E4E9DB; color:var(--sage);}
+  .pill.readability, .pill.textparser{background:#F4E8CB; color:#8A6B1F;}
+  .pill.fallback, .pill.error{background:#EFDEE4; color:var(--plum);}
+  .pill.magas{background:#E4E9DB; color:var(--sage);}
+  .pill.közepes{background:#F4E8CB; color:#8A6B1F;}
+  .pill.alacsony{background:#EFDEE4; color:var(--plum);}
+  .warn{
+    display:inline-block; font-size:11px; background:#F4E8CB; color:#8A6B1F;
+    border-radius:999px; padding:1px 8px; margin:1px 2px 1px 0;
+  }
+  .urlcell{max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:Consolas, monospace; font-size:11.5px;}
+  .muted{color:var(--ink-soft);}
+  a{color:var(--terra);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧪 Import tesztpanel</h1>
+  <div class="sub">Fejlesztői nézet — a POST /api/import-recipe végpontot hajtja végre URL-enként. <a href="/">← vissza az apphoz</a></div>
+
+  <textarea id="urls" placeholder="Egy URL soronként…"></textarea>
+  <div class="btns">
+    <button class="primary" id="run">Futtatás</button>
+    <button id="preset">Teszt URL-ek futtatása (8 előre kitöltött)</button>
+    <span id="status"></span>
+  </div>
+
+  <table id="results" style="display:none">
+    <thead>
+      <tr>
+        <th>URL</th><th>Út</th><th>Adapter</th><th>Konf.</th><th>Cím</th>
+        <th>Hozzáv.</th><th>Lépés</th><th>Hőfok</th><th>Warningok</th><th>Fallback?</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<script>
+const PRESET_URLS = [
+  'https://www.nosalty.hu/recept/turos-csusza',
+  'https://www.nosalty.hu/recept/bolognai-spagetti',
+  'https://www.mindmegette.hu/recept/egyszeru-pizzateszta',
+  'https://www.mindmegette.hu/recept/a-legjobb-palacsintateszta',
+  'https://streetkitchen.hu/receptek/sajtos-tejfolos-sztrapacska',
+  'https://streetkitchen.hu/receptek/kolbaszos-tejfolos-zoldbableves',
+  'https://receptneked.hu/edes-sutemenyek/afonyas-kevert/',
+  'https://receptneked.hu/edes-sutemenyek/habos-gyumolcsos-pavlova/',
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function importOne(url){
+  try{
+    const res = await fetch('/api/import-recipe', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({url}),
+    });
+    const j = await res.json().catch(() => null);
+    if (!res.ok || !j || !j.ok) return {url, error: (j && j.message) || ('HTTP ' + res.status)};
+    return {url, ...j};
+  }catch(e){
+    return {url, error: e.message || 'hálózati hiba'};
+  }
+}
+
+function rowHtml(r){
+  const short = r.url.replace(/^https?:\/\/(www\.)?/, '');
+  if (r.error){
+    return '<tr>'
+      + '<td class="urlcell" title="' + esc(r.url) + '">' + esc(short) + '</td>'
+      + '<td><span class="pill error">hiba</span></td><td>—</td><td>—</td>'
+      + '<td class="muted">' + esc(r.error) + '</td>'
+      + '<td>—</td><td>—</td><td>—</td><td>—</td>'
+      + '<td><span class="pill fallback">igen → sablon</span></td></tr>';
+  }
+  const nIngs = (r.ingredients || []).length;
+  const nSteps = (r.steps || []).length;
+  // fallback akkor lesz a frontenden, ha nincs használható hozzávaló+lépés
+  const wouldFallback = !(nIngs >= 2 && nSteps >= 1);
+  const typeCls = r.rawSourceType === 'text-parser' ? 'textparser' : r.rawSourceType;
+  return '<tr>'
+    + '<td class="urlcell" title="' + esc(r.url) + '"><a href="' + esc(r.url) + '" target="_blank" rel="noreferrer">' + esc(short) + '</a></td>'
+    + '<td><span class="pill ' + esc(typeCls) + '">' + esc(r.rawSourceType) + '</span></td>'
+    + '<td>' + (r.siteAdapter ? esc(r.siteAdapter) : '<span class="muted">—</span>') + '</td>'
+    + '<td><span class="pill ' + esc(r.importConfidence) + '">' + esc(r.importConfidence) + '</span></td>'
+    + '<td>' + esc(r.title || '—') + '</td>'
+    + '<td>' + nIngs + '</td>'
+    + '<td>' + nSteps + '</td>'
+    + '<td>' + (r.temp ? esc(r.temp) + ' °C' : '<span class="muted">—</span>') + '</td>'
+    + '<td>' + ((r.warnings || []).map(w => '<span class="warn">' + esc(w) + '</span>').join('') || '<span class="muted">—</span>') + '</td>'
+    + '<td>' + (wouldFallback ? '<span class="pill fallback">igen → sablon</span>' : '<span class="muted">nem</span>') + '</td>'
+    + '</tr>';
+}
+
+async function run(urls){
+  const tbody = $('tbody');
+  tbody.innerHTML = '';
+  $('results').style.display = '';
+  $('run').disabled = true; $('preset').disabled = true;
+  let done = 0;
+  for (const url of urls){
+    $('status').textContent = 'Beolvasás… ' + (done + 1) + '/' + urls.length + ' — ' + url.slice(0, 60);
+    const r = await importOne(url);
+    tbody.insertAdjacentHTML('beforeend', rowHtml(r));
+    done++;
+  }
+  $('status').textContent = 'Kész — ' + done + ' URL tesztelve.';
+  $('run').disabled = false; $('preset').disabled = false;
+}
+
+$('run').addEventListener('click', () => {
+  const urls = $('urls').value.split('\n').map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+  if (urls.length) run(urls);
+});
+$('preset').addEventListener('click', () => {
+  $('urls').value = PRESET_URLS.join('\n');
+  run(PRESET_URLS);
+});
+</script>
+</body>
+</html>

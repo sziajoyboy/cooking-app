@@ -1,0 +1,11 @@
+{
+  "appId": "hu.konyhamemoria.app",
+  "appName": "Konyhamemória",
+  "webDir": "www",
+  "server": {
+    "iosScheme": "konyhamemoria"
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}

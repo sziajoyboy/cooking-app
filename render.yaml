@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: konyhamemoria
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: konyhamemoria-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data/data
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: PUBLIC_BASE_URL
+        value: https://CHANGE-ME.onrender.com
+      - key: CORS_ORIGINS
+        value: capacitor://localhost,konyhamemoria://localhost,http://localhost:3210
+      - key: API_TOKEN
+        sync: false
